@@ -40,5 +40,6 @@ public class RituelWidget extends AppWidgetProvider {
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] a) {
         render(c, m, a);
+        try { WidgetSync.runNow(c); } catch (Exception e) {}
     }
 }

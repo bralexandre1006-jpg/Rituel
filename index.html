@@ -1142,6 +1142,8 @@ html.bold{--fs:.97}
     </div>
     <button class="btn" data-act="wpin" id="wPin">Ajouter à l'écran d'accueil</button>
     <p class="whint" id="wHint"></p>
+    <p class="whint" id="wBg"></p>
+    <button class="btn btn-soft" data-act="wbg" id="wBgBtn" hidden>Autoriser en arrière-plan</button>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -2415,7 +2417,7 @@ async function pushWidget(){
   if(!WG && !BG) return;
   clearTimeout(wT);
   try{
-    await fontsReady;
+    await (BG ? Promise.race([fontsReady, new Promise(r => setTimeout(r, 1500))]) : fontsReady);
     const cv = document.createElement('canvas'); cv.width = 1200; cv.height = 300;
     wDraw(cv, wset(), wData());
     if(BG) return BG.png(cv.toDataURL('image/png'));
@@ -2452,6 +2454,9 @@ async function refreshWInfo(){
   try{
     const i = await WG.info();
     pin.hidden = !i.canPin;
+    const bg = $('#wBg');
+    bg.textContent = !i.count ? '' : i.bgLast ? `Mis à jour sans ouvrir l’app à ${hm(i.bgLast)}${new Date(i.bgLast).toDateString() !== new Date().toDateString() ? ' (' + new Date(i.bgLast).toLocaleDateString('fr-BE', {day: 'numeric', month: 'short'}) + ')' : ''}` : 'Pas encore mis à jour sans ouvrir l’app. Sur HyperOS : Autoriser en arrière-plan, puis active Démarrage automatique et mets Économie de batterie sur « Aucune restriction ».';
+    $('#wBgBtn').hidden = !i.count;
     hint.textContent = i.count ? (i.count > 1 ? `${i.count} widgets actifs sur ton écran d’accueil` : 'Widget actif sur ton écran d’accueil') : 'Ou : appui long sur l’écran d’accueil, Widgets, puis Rituel';
   }catch(e){ pin.hidden = true; }
 }
@@ -3017,6 +3022,7 @@ root.addEventListener('click', e => {
     case 'wglass': setW('glass', el.dataset.g); popPrev(); Sound.play('toggle'); haptic(); break;
     case 'wink': setW('ink', el.dataset.i); popPrev(); Sound.play('toggle'); haptic(); break;
     case 'wborder': setW('border', !wset().border); Sound.play('toggle'); haptic(); break;
+    case 'wbg': haptic(); try{ WG.appSettings(); }catch(e){} break;
     case 'wpin':
       pushWidget().then(() => WG.pin()).then(() => toast('Choisis où le poser sur ton écran d’accueil')).catch(() => toast('Appui long sur l’écran d’accueil, puis Widgets'));
       haptic('MEDIUM');
@@ -3079,7 +3085,7 @@ if(BG){
         S.log = S.log.filter(l => l.type !== 'task').concat(m.log);
       }
       await pushWidget();
-    }catch(e){}
+    }catch(e){ try{ BG.log(String(e && e.message || e)); }catch(x){} }
     BG.done();
   })();
   return;

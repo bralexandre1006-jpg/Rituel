@@ -21,7 +21,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 public class WidgetSync extends JobService {
-    static final int JOB = 4242;
+    static final int JOB = 4242, NOW = 4243;
     private WebView wv;
     private JobParameters params;
     private final Handler h = new Handler(Looper.getMainLooper());
@@ -35,6 +35,16 @@ public class WidgetSync extends JobService {
             .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
             .setPeriodic(15 * 60 * 1000L)
             .setPersisted(false)
+            .build());
+    }
+
+    static void runNow(Context c) {
+        JobScheduler js = (JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+        if (js == null) return;
+        schedule(c);
+        js.schedule(new JobInfo.Builder(NOW, new ComponentName(c, WidgetSync.class))
+            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+            .setOverrideDeadline(60 * 1000L)
             .build());
     }
 
@@ -87,9 +97,10 @@ public class WidgetSync extends JobService {
                 File tmp = new File(getFilesDir(), "widget.tmp");
                 FileOutputStream out = new FileOutputStream(tmp);
                 out.write(bytes); out.close();
-                if (tmp.renameTo(new File(getFilesDir(), "widget.png"))) RituelWidget.refreshAll(WidgetSync.this);
+                if (tmp.renameTo(new File(getFilesDir(), "widget.png"))) { RituelWidget.refreshAll(WidgetSync.this); prefs(WidgetSync.this).edit().putLong("bgLast", System.currentTimeMillis()).putString("bgErr", "").apply(); }
             } catch (Exception e) {}
         }
+        @JavascriptInterface public void log(String m) { prefs(WidgetSync.this).edit().putString("bgErr", m).apply(); }
         @JavascriptInterface public void done() { h.post(WidgetSync.this::finish); }
     }
 }

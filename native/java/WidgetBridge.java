@@ -55,7 +55,17 @@ public class WidgetBridge extends Plugin {
         JSObject r = new JSObject();
         r.put("count", RituelWidget.ids(c).length);
         r.put("canPin", Build.VERSION.SDK_INT >= 26 && AppWidgetManager.getInstance(c).isRequestPinAppWidgetSupported());
+        r.put("bgLast", WidgetSync.prefs(c).getLong("bgLast", 0));
+        r.put("bgErr", WidgetSync.prefs(c).getString("bgErr", ""));
         call.resolve(r);
+    }
+
+    @PluginMethod
+    public void appSettings(PluginCall call) {
+        Context c = getContext();
+        Intent i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + c.getPackageName()));
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try { c.startActivity(i); call.resolve(); } catch (Exception e) { call.reject(e.getMessage()); }
     }
 
     @PluginMethod
