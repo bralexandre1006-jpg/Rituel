@@ -2350,15 +2350,16 @@ function wDraw(cv, o, d){
       break;
     }
     case 15: {
-      const items = [...p.left.slice(0, 3).map(x => ({t: x.title + (x.time ? ' · ' + x.time : ''), x:false})), ...p.doneT.map(x => ({t:x.title, x:true}))].slice(0, 3);
+      const items = [...p.left.slice(0, 6).map(x => ({t: x.title + (x.time && p.left.length <= 3 ? ' · ' + x.time : ''), x:false})), ...p.doneT.map(x => ({t:x.title, x:true}))].slice(0, p.left.length > 3 ? 6 : 3);
       if(!items.length) items.push({t:'Rien à faire aujourd’hui', x:false});
-      const ys = [[150],[120,180],[92,150,208]][items.length - 1];
+      const two = items.length > 3, cw = two ? Math.floor((1000 - P) / 2) : 820;
+      const ys = [[150],[120,180],[92,150,208]][Math.min(3, items.length) - 1];
       items.forEach((it,i) => {
-        const y = ys[i];
-        c.beginPath(); c.arc(P + 12, y, 12, 0, Math.PI*2);
+        const y = ys[i % 3], x0 = P + (i >= 3 ? cw + 30 : 0);
+        c.beginPath(); c.arc(x0 + 12, y, 12, 0, Math.PI*2);
         if(it.x){ c.fillStyle = INK; c.fill(); } else { c.lineWidth = 3.5; c.strokeStyle = ink(.6); c.stroke(); }
-        const w = T(it.t, P + 44, y + 2, 36, {w:700, base:'middle', col: it.x ? ink(.35) : INK, max: 820});
-        if(it.x){ c.fillStyle = ink(.35); c.fillRect(P + 44, y, w, 3); }
+        const w = T(it.t, x0 + 44, y + 2, two ? 33 : 36, {w:700, base:'middle', col: it.x ? ink(.35) : INK, max: cw - 60});
+        if(it.x){ c.fillStyle = ink(.35); c.fillRect(x0 + 44, y, w, 3); }
       });
       T(String(p.left.length), 1130, 182, 96, {al:'right'});
       break;
