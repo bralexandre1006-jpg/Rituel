@@ -821,6 +821,33 @@ html.bold{--fs:.97}
 #tasksList .list>.lifted{border-radius:14px;background:#15171d}
 .foot{text-transform:none;letter-spacing:0}
 
+/* ================= DA MINIMAL ÉPURÉE ================= */
+#v-tasks .head{margin-bottom:0;align-items:flex-end}
+#v-tasks .title{font-size:calc(34px * var(--fs));letter-spacing:-.035em}
+.hsub{margin-top:6px;font-size:calc(14.5px * var(--fs));font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+.pline{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin:14px 0 30px;overflow:hidden}
+.pline[hidden]{display:none}
+.pline i{display:block;height:100%;width:calc(var(--p, 0) * 100%);min-width:4px;border-radius:2px;background:var(--acc);transition:width .7s var(--soft-spring)}
+#tasksList .sec{margin:0 0 2px}
+#tasksList .sec h3{font-size:calc(12px * var(--fs));font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3)}
+#tasksList .sec.late h3{color:#FF7A86}
+#tasksList .sec span{font-size:calc(12px * var(--fs));font-weight:800;color:var(--ink3)}
+#tasksList .list{background:none;box-shadow:none;border-radius:0;overflow:visible;margin-bottom:30px}
+#tasksList .swipe+.swipe::before{left:40px;background:rgba(255,255,255,.07)}
+#tasksList .row{background:#000;padding:15px 0;min-height:58px;gap:16px}
+#tasksList .ico{width:24px;height:24px;box-shadow:inset 0 0 0 1.8px rgba(255,255,255,.26)}
+#tasksList .row.done .ico{box-shadow:none}
+#tasksList .row-title{font-size:calc(17px * var(--fs));font-weight:700;letter-spacing:-.01em}
+#tasksList .row-meta{margin-top:3px;color:var(--ink3)}
+#tasksList .row-meta .amb{color:var(--acc2)}
+#tasksList .row.done .row-title{color:var(--ink3);text-decoration:line-through;text-decoration-thickness:1.5px}
+.mside{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:calc(13.5px * var(--fs));font-weight:700;color:var(--ink3);font-variant-numeric:tabular-nums}
+.mside.red{color:#FF7A86}
+.mside svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#tasksList .list>.lifted{border-radius:14px}
+#tasksList .list>.lifted .row{background:#15171d;padding-left:10px;padding-right:10px}
+#tasksList .swhint{margin-top:-14px}
+
 /* ===== statistiques (réglages) ===== */
 .stats{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
 .st-card{background:var(--card);box-shadow:var(--hair);border-radius:18px;padding:14px 14px 10px}
@@ -855,9 +882,10 @@ html.bold{--fs:.97}
   <main class="views">
     <section class="view active" id="v-tasks">
       <header class="head">
-        <div><h1 class="title">Tâches</h1></div>
+        <div><h1 class="title">Aujourd'hui</h1><p class="hsub" id="tSub"></p></div>
         <div class="ring" id="tRing"><svg viewBox="0 0 54 54"><circle class="bg" cx="27" cy="27" r="22"/><circle class="fg" cx="27" cy="27" r="22"/></svg><b></b></div>
       </header>
+      <div class="pline" id="tLine"><i></i></div>
       <div id="tasksList"></div>
     </section>
 
@@ -1470,38 +1498,42 @@ function setRing(el, p, txt){
   if(full && !was && root.classList.contains('app-in')){ b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
 }
 
-function taskRow(x, i, done, late, meta){
+function taskRow(x, i, done, late, meta, side){
   const a = anim('tasks', x.id, i);
   meta = (meta || '') + notesMeta(x);
+  side = side ? `<span class="mside ${late ? 'red' : ''}">${side}</span>` : '';
   const pill = done ? '<span class="pill done">Fait</span>' : late ? '<span class="pill late">En retard</span>' : '<span class="pill">À faire</span>';
   return `<div class="swipe ${a.c}" style="${a.s}" data-id="${x.id}">
     <div class="sw-bg"><span class="sw-r">Supprimer${IC.trash}</span></div>
     <div class="row ${done ? 'done' : ''}">
       <button class="ico chk ${done ? '' : 'ghost'}" data-act="toggle" aria-label="Valider">${IC.check}</button>
       <div class="row-main" data-act="open"><div class="row-title">${esc(x.title)}</div>${meta ? `<div class="row-meta">${meta}</div>` : ''}</div>
-      ${pill}
+      ${side || pill}
     </div>
   </div>`;
 }
 function renderTasks(){
-  const t = today(), tm = key(addDays(new Date(),1)), now = nowHM(), p = tProgress();
+  const t = today(), now = nowHM(), p = tProgress();
   setRing($('#tRing'), p.pct, p.left.length ? p.left.length : (p.done ? '✓' : '0'));
-  const g = {late:[], today:[], none:[], tom:[], later:[], rec:[]};
-  tasks().filter(isRec).forEach(x => { if(recDone(x,t)) return; (recDue(x,t) ? g.today : g.rec).push(x); });
+  $('#tSub').textContent = p.total ? (p.left.length ? `${p.done} sur ${p.total}` : 'Tout est fait') : 'Rien de prévu';
+  $('#tLine').style.setProperty('--p', p.pct);
+  $('#tLine').hidden = !p.total;
+  const g = {late:[], rec:[], today:[], none:[]};
+  tasks().filter(isRec).forEach(x => { if(recDue(x,t) && !recDone(x,t)) g.rec.push(x); });
   tasks().filter(x => !isRec(x) && !x.done).forEach(x => {
     if(!x.date) g.none.push(x);
     else if(x.date < t) g.late.push(x);
     else if(x.date === t) g.today.push(x);
-    else if(x.date === tm) g.tom.push(x);
-    else g.later.push(x);
   });
+  const short = k => { const s = fromKey(k).toLocaleDateString('fr-BE', {day: 'numeric', month: 'short'}); return s.replace('.', ''); };
   let h = '', i = 0;
-  [['late','En retard'],['today',"Aujourd'hui"],['none','Quand je veux']].forEach(([k,l]) => {
+  [['late','En retard'],['rec','Récurrentes'],['today','Ponctuelles'],['none','Quand je veux']].forEach(([k,l]) => {
     if(!g[k].length) return;
     h += sec(l, g[k].length, k === 'late' ? 'late' : '') + '<div class="list">' + g[k].sort(withOrder(byImp)).map(x => {
-      const late = k === 'late' || (k === 'today' && x.time && x.time < now);
-      const meta = (isRec(x) ? recMeta(x) : k === 'late' || k === 'later' ? `<em class="${k === 'late' ? 'red' : ''}">${IC.cal}${dateLabel(x.date)}</em>` : '') + timeMeta(x) + impMeta(x);
-      return taskRow(x, i++, false, late, meta);
+      const late = k === 'late' || (x.time && x.time < now && k !== 'none');
+      const meta = (isRec(x) && x.days.length < 7 ? `<em>${schedText(x.days)}</em>` : '') + impMeta(x);
+      const side = k === 'late' ? short(x.date) : x.time ? `${IC.bell}${x.time}` : '';
+      return taskRow(x, i++, false, late, meta, side);
     }).join('') + '</div>';
   });
   if(h) h += swHint();
@@ -2112,9 +2144,11 @@ function wData(){
   if(run){ let c = hm(run.st); for(let i = run.idx; i < n; i++){ times[i] = c; c = addMin(c, steps[i].dur); } }
   else if(r && r.time){ let c = r.time; for(let i = 0; i < n; i++){ times[i] = c; c = addMin(c, steps[i].dur); } }
   const late = x => x.date && x.date < t ? 1 : 0;
-  const pri = tasks().filter(x => isRec(x) ? recDue(x, today()) && !recDone(x, today()) : !x.done).sort((a,b) => (late(b) - late(a)) || byImp(a,b))[0] || null;
+  const nr = x => isRec(x) ? 0 : 1, wsort = (a,b) => (late(b) - late(a)) || (nr(b) - nr(a)) || byImp(a,b) || (a.time || '99').localeCompare(b.time || '99');
+  const pri = tasks().filter(x => isRec(x) ? recDue(x, today()) && !recDone(x, today()) : !x.done).sort(wsort)[0] || null;
+  const p = tProgress(); p.left.sort(wsort);
   const mon = (new Date().getDay() + 6) % 7;
-  return {r, steps, n, run, doneToday, idx, cur, next, times, total: r ? rTotal(r) : 0, p: tProgress(), pri, last: r ? lastRun(r) : null,
+  return {r, steps, n, run, doneToday, idx, cur, next, times, total: r ? rTotal(r) : 0, p, pri, last: r ? lastRun(r) : null,
     week: [...Array(7)].map((_,i) => dayScore(key(addDays(new Date(), i - mon)))),
     month: [...Array(30)].map((_,i) => dayScore(key(addDays(new Date(), i - 29)))),
     streak: dayStreak(), best: Math.max(bestStreak(), dayStreak()), pct: n ? idx / n : 0};
