@@ -153,3 +153,4 @@
 .cir .items>:last-child{margin-bottom:auto}
 .cir .items:not(.ov){-webkit-mask-image:none}
 .cir .items.ov{padding-bottom:34px}
+.cir .items:not(.ov){bottom:150px}

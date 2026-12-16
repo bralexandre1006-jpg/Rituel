@@ -109,7 +109,14 @@ function renderList(){
   $('#hDate').textContent = dd.toUpperCase();
   const h = secs.filter(s => s[2].length).map(([c, l, arr]) => `<div class="grp ${c}">${l}</div>` + arr.map(card).join('')).join('');
   $('#items').innerHTML = h || `<div class="none">${q ? 'Aucun résultat' : view === 'done' ? 'Rien de terminé pour l’instant' : 'Rien à faire'}</div>`;
-  const it = $('#items'); it.classList.remove('ov'); if(it.scrollHeight > it.clientHeight + 2) it.classList.add('ov');
+  requestAnimationFrame(fitItems);
+}
+function fitItems(){
+  const it = $('#items'); if(!it.clientHeight) return;
+  it.classList.remove('ov'); it.style.paddingBottom = '';
+  if(it.scrollHeight > it.clientHeight + 2){ it.classList.add('ov'); return; }
+  const g = it.firstElementChild, c = g && g.nextElementSibling;
+  if(WIDGET && c && g.classList.contains('grp')) it.style.paddingBottom = Math.max(0, c.getBoundingClientRect().top - g.getBoundingClientRect().top - 5) + 'px';
 }
 function renderDetail(){
   const x = D.items.find(i => i.id === sel);
