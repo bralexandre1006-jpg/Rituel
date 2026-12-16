@@ -244,3 +244,8 @@ if(window.rw.onWidgets) window.rw.onWidgets(() => { if(view === 'settings') rend
 render();
 syncNow();
 
+if(WIDGET){
+  const strip = () => document.querySelectorAll('[title]').forEach(e => e.removeAttribute('title'));
+  new MutationObserver(strip).observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['title']});
+  strip();
+}

@@ -50,3 +50,4 @@
 .rct #wMin{right:66px}
 .rct #sBtn{right:108px}
 .rct .app.srch #sBtn{background:#fff;color:#000}
+.rct .settings,.rct .detail{-webkit-app-region:no-drag}

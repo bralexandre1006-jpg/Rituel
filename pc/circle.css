@@ -132,3 +132,18 @@
 .cir #sEye{left:47px;top:241.7px}.cir #sDem{left:47px;top:320px}.cir #sSync{left:47px;top:398.3px}
 .cir #sPin{left:593px;top:241.7px}.cir #sBell{left:593px;top:320px}.cir #sSet{left:593px;top:398.3px}
 .cir .tmw .ck{opacity:.35;pointer-events:none}
+.dock{display:none}
+.cir #wLock,.cir #wOpen{display:none}
+.cir .dock{display:block;position:absolute;z-index:4;top:222px;width:50px;height:196px;margin-left:-25px;border-radius:25px;background:#0F0F11;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.cir .dock.l{left:47px}.cir .dock.r{left:593px}
+.cir .sb{width:38px;height:38px;margin:-19px 0 0 -19px;background:transparent;color:rgba(255,255,255,.5)}
+.cir .sb:hover{background:rgba(255,255,255,.08);color:#fff}
+.cir .sb.on{background:#fff;color:#000}
+.cir #sEye,.cir #sPin{top:254px}.cir #sDem,.cir #sBell{top:320px}.cir #sSync,.cir #sSet{top:386px}
+.cir .dock{display:block;position:absolute;inset:0;top:0;left:0;width:640px;height:640px;margin:0;border-radius:0;background:none;box-shadow:none;pointer-events:none;z-index:4}
+.cir .dock path{fill:none;stroke-linecap:round}
+.cir .dock .o{stroke:rgba(255,255,255,.09);stroke-width:52}
+.cir .dock .i{stroke:#0F0F11;stroke-width:50}
+.cir #sEye{left:50.8px;top:242.8px}.cir #sDem{left:40px;top:320px}.cir #sSync{left:50.8px;top:397.2px}
+.cir #sPin{left:589.2px;top:242.8px}.cir #sBell{left:600px;top:320px}.cir #sSet{left:589.2px;top:397.2px}
+.cir .card{border-radius:26px;padding-left:16px}
