@@ -120,7 +120,7 @@ ipcMain.on('win', (e, a) => {
   else if(a === 'max') w.isMaximized() ? w.unmaximize() : w.maximize();
   else w.close();
 });
-ipcMain.handle('state', () => ({lock: !!cfg.lock, widgets: Object.fromEntries(Object.keys(TYPES).map(t => [t, !!cfg.w[t].show])), top: cfg.top, login: loginOn()}));
+ipcMain.handle('state', () => ({lock: !!cfg.lock, widgets: Object.fromEntries(Object.keys(TYPES).map(t => [t, !!cfg.w[t].show])), top: cfg.top, mute: !!cfg.mute, login: loginOn()}));
 ipcMain.on('widget', (e, t, on) => { if(!TYPES[t]) return; on ? open(t) : hide(t); });
 ipcMain.on('top', (e, on) => { cfg.top = !!on; saveCfg(); for(const t in wins) wins[t].setAlwaysOnTop(cfg.top); buildMenu(); });
 ipcMain.on('login', (e, on) => { setLogin(on); buildMenu(); });
@@ -133,7 +133,11 @@ ipcMain.on('move-end', e => {
   const [x, y] = w.getPosition(); Object.assign(cfg.w[t], {x, y}); saveCfg();
 });
 ipcMain.on('lock', (e, on) => { cfg.lock = !!on; saveCfg(); for(const t in wins) wins[t].webContents.send('lock', cfg.lock); notify(); });
-ipcMain.on('openmain', () => openMain());
+ipcMain.on('openmain', (e, v) => {
+  openMain();
+  if(v && main){ const go = () => main.webContents.send('goto', v); main.webContents.isLoading() ? main.webContents.once('did-finish-load', go) : go(); }
+});
+ipcMain.on('mute', (e, on) => { cfg.mute = !!on; saveCfg(); });
 let addWin = null;
 ipcMain.on('newtask', e => {
   if(addWin){ addWin.show(); addWin.focus(); return; }
@@ -159,6 +163,7 @@ ipcMain.on('notify', (e, k, title, body) => {
   const now = Date.now();
   for(const f in cfg.fired) if(now - cfg.fired[f] > 3 * 864e5) delete cfg.fired[f];
   cfg.fired[k] = now; saveCfg();
+  if(cfg.mute) return;
   if(!Notification.isSupported()) return;
   const n = new Notification({title, body, icon: ICON});
   n.on('click', openMain);

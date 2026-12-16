@@ -9,7 +9,8 @@ const LISTS = [
   ['all', 'Toutes', '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="4" cy="7" r=".5"/></svg>'],
   ['done', 'Terminées', '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.8"/></svg>']
 ];
-let view = 'today', sel = null, q = '', newId = null;
+let view = 'today', sel = null, q = '', newId = null, hideDone = false;
+try{ hideDone = !!JSON.parse(localStorage.getItem('rituel.wdg') || '{}').hide; }catch(e){}
 const WIDGET = new URLSearchParams(location.search).get('widget') === '1';
 if(WIDGET){
   document.body.classList.add('wdg');
@@ -17,7 +18,9 @@ if(WIDGET){
   const setLock = on => { document.body.classList.toggle('locked', !!on); document.documentElement.classList.toggle('lk', !!on);
     const p = document.getElementById('lkPath'); if(p) p.setAttribute('d', on ? 'M8 11V8a4 4 0 0 1 8 0v3' : 'M8 11V8a4 4 0 0 1 7.5-2');
     const b = document.getElementById('wLock'); if(b) b.title = on ? 'Déverrouiller (pour déplacer)' : 'Verrouiller la position'; };
-  window.rw.state().then(s => setLock(s.lock));
+  const tg = (id, on) => { const b = document.getElementById(id); if(b) b.classList.toggle('on', !!on); };
+  window.rw.state().then(s => { setLock(s.lock); tg('sPin', s.top); tg('sBell', s.mute); document.documentElement.classList.toggle('muted', !!s.mute); });
+  setTimeout(() => tg('sEye', hideDone), 0);
   if(window.rw.onLock) window.rw.onLock((e, on) => setLock(on));
 }
 
@@ -56,7 +59,9 @@ function sections(){
   const f = arr => q ? arr.filter(x => x.title.toLowerCase().includes(q)) : arr;
   switch(view){
     case 'day': { const t = today(), dn = b.done.filter(x => isRec(x) ? recDone(x, t) : x.doneAt && key(new Date(x.doneAt)) === t);
-      return [['late', 'EN RETARD', f(b.late)], ['', "AUJOURD'HUI", f(b.todayN)], ['', 'RÉCURRENTES', f(b.today.filter(isRec))], ['dn', 'FAITES', f(dn)]]; }
+      return [['late', 'EN RETARD', f(b.late)], ['', "AUJOURD'HUI", f(b.todayN)], ['', 'RÉCURRENTES', f(b.today.filter(isRec))], ['dn', 'FAITES', hideDone ? [] : f(dn)]]; }
+    case 'tomorrow': { const tk = key(addDays(new Date(), 1)), all = tasks();
+      return [['', 'DEMAIN', all.filter(x => !isRec(x) && !x.done && x.date === tk).sort(bySort)], ['', 'RÉCURRENTES', all.filter(x => isRec(x) && recDue(x, tk)).sort(bySort)]]; }
     case 'today': return [['late', 'EN RETARD', f(b.late)], ['', "AUJOURD'HUI", f(b.today)]];
     case 'none': return [['', 'QUAND JE VEUX', f(b.none)]];
     case 'upcoming': return [['', 'À VENIR', f(b.upcoming)], ['', 'RÉCURRENTES', f(b.recAll)]];
@@ -71,7 +76,7 @@ function counts(){
     all: b.late.length + b.todayN.length + b.none.length + b.upcoming.length + b.recAll.length, done: b.done.length};
 }
 function card(x){
-  const t = today(), ok = isDoneNow(x), m = [];
+  const t = today(), ok = view !== 'tomorrow' && isDoneNow(x), m = [];
   if(isRec(x)) m.push(`<span class="rep">${schedText(x.days)}</span>`);
   else if(x.date) m.push(`<span class="${!ok && x.date < t ? 'red' : ''}">${dateLabel(x.date)}</span>`);
   if(x.time) m.push(`<span class="tm"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>${x.time}</span>`);
@@ -96,10 +101,11 @@ function renderSide(){
 let ringTxt = '';
 function renderList(){
   const L = LISTS.find(l => l[0] === view);
-  $('#listTitle').textContent = view === 'day' ? "Aujourd'hui" : L ? L[1] : '';
+  document.querySelector('.app').classList.toggle('tmw', view === 'tomorrow');
+  $('#listTitle').textContent = view === 'day' ? "Aujourd'hui" : view === 'tomorrow' ? 'Demain' : L ? L[1] : '';
   const secs = sections(), total = secs.reduce((a, s) => a + s[2].length, 0);
   $('#listCount').textContent = (view === 'today' || view === 'day') && ringTxt && !q ? ringTxt : `${total} tâche${total > 1 ? 's' : ''}`;
-  const dd = new Date().toLocaleDateString('fr-BE', {weekday: 'long', day: 'numeric', month: 'short'});
+  const dd = (view === 'tomorrow' ? addDays(new Date(), 1) : new Date()).toLocaleDateString('fr-BE', {weekday: 'long', day: 'numeric', month: 'short'});
   $('#hDate').textContent = dd.toUpperCase();
   const h = secs.filter(s => s[2].length).map(([c, l, arr]) => `<div class="grp ${c}">${l}</div>` + arr.map(card).join('')).join('');
   $('#items').innerHTML = h || `<div class="none">${q ? 'Aucun résultat' : view === 'done' ? 'Rien de terminé pour l’instant' : 'Rien à faire'}</div>`;
@@ -158,7 +164,7 @@ function renderStatus(){ renderSide(); if(view === 'settings') renderSettings();
 const item = () => D.items.find(i => i.id === sel);
 function newTask(){
   const id = uid();
-  D.items.push({id, type: 'task', title: '', date: view === 'today' || view === 'day' ? today() : '', done: false, doneAt: null, createdKey: today(), createdAt: Date.now()});
+  D.items.push({id, type: 'task', title: '', date: view === 'tomorrow' ? key(addDays(new Date(), 1)) : view === 'today' || view === 'day' ? today() : '', done: false, doneAt: null, createdKey: today(), createdAt: Date.now()});
   newId = id; sel = id; if(view === 'done' || view === 'settings') view = 'all';
   save(); render(); renderDetail();
   setTimeout(() => $('#dTitle') && $('#dTitle').focus(), 30);
@@ -195,6 +201,12 @@ document.addEventListener('click', e => {
     case 'cancelnew': dropEmptyNew(); if(x){ D.items = D.items.filter(i => i.id !== x.id); } sel = null; newId = null; save(); render(); renderDetail(); break;
     case 'wlock': window.rw.lock(!document.body.classList.contains('locked')); break;
     case 'wopen': window.rw.openMain(); break;
+    case 'wset': window.rw.openMain('settings'); break;
+    case 'wdone': hideDone = !hideDone; a.classList.toggle('on', hideDone); a.title = hideDone ? 'Afficher les tâches faites' : 'Masquer les tâches faites'; try{ localStorage.setItem('rituel.wdg', JSON.stringify({hide: hideDone})); }catch(e){} renderList(); break;
+    case 'wdem': dropEmptyNew(); sel = null; view = view === 'tomorrow' ? 'day' : 'tomorrow'; a.classList.toggle('on', view === 'tomorrow'); a.title = view === 'tomorrow' ? "Revenir à aujourd'hui" : 'Voir demain'; render(); renderDetail(); break;
+    case 'wsync': a.classList.add('spin'); syncNow().finally(() => setTimeout(() => a.classList.remove('spin'), 400)); break;
+    case 'wpin': { const on = !a.classList.contains('on'); window.rw.top(on); a.classList.toggle('on', on); break; }
+    case 'wmute': { const on = !a.classList.contains('on'); window.rw.mute(on); a.classList.toggle('on', on); a.title = on ? 'Réactiver les rappels' : 'Couper les rappels'; break; }
     case 'tclear': if(!x) break; x.time = ''; save(); render(); renderDetail(); break;
     case 'unsel': dropEmptyNew(); sel = null; render(); renderDetail(); break;
     case 'rec': if(!x) break; if(isRec(x)) delete x.days; else { x.days = [0,1,2,3,4,5,6]; x.date = ''; x.done = false; } save(); render(); renderDetail(); break;
@@ -227,6 +239,7 @@ document.addEventListener('keydown', e => {
   if(e.key === 'Enter' && e.target.id === 'code') document.querySelector('[data-a="pair"]').click();
 });
 document.addEventListener('focusout', e => { if(e.target.id === 'dTitle') setTimeout(() => { if(!$('#detail').contains(document.activeElement)) dropEmptyNew(), render(); }, 0); });
+if(window.rw.onGoto) window.rw.onGoto((e, v) => { dropEmptyNew(); sel = null; view = v; render(); renderDetail(); });
 if(window.rw.onWidgets) window.rw.onWidgets(() => { if(view === 'settings') renderSettings(); });
 render();
 syncNow();
