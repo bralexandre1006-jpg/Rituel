@@ -49,6 +49,14 @@ function circleShape(w){
     w.setShape(rects);
   }catch(e){}
 }
+function roundShape(w, W, H, r){
+  try{
+    const rects = [];
+    for(let y = 0; y < r; y++){ const dy = r - y - .5, i = Math.ceil(r - Math.sqrt(Math.max(0, r * r - dy * dy))); rects.push({x: i, y, width: W - 2 * i, height: 1}, {x: i, y: H - 1 - y, width: W - 2 * i, height: 1}); }
+    rects.push({x: 0, y: r, width: W, height: H - 2 * r});
+    w.setShape(rects);
+  }catch(e){}
+}
 function open(t){
   cfg.w[t].show = true; saveCfg();
   if(wins[t]){ wins[t].show(); return; }
@@ -86,11 +94,11 @@ let maxB = null;
 function openMain(){
   if(main){ if(main.isMinimized()) main.restore(); main.show(); main.focus(); return; }
   maxB = null;
-  main = new BrowserWindow({width: 640, height: 640, frame: false, transparent: true, backgroundColor: '#00000000',
+  main = new BrowserWindow({width: 980, height: 660, frame: false, transparent: true, backgroundColor: '#00000000',
     resizable: false, maximizable: false, fullscreenable: false, hasShadow: false,
     show: false, title: 'Rituel', icon: ICON, webPreferences: {preload: path.join(__dirname, 'preload.js')}});
   main.loadFile('app.html');
-  circleShape(main);
+  roundShape(main, 980, 660, 26);
   main.once('ready-to-show', () => main.show());
   main.on('close', e => { if(!quitting){ e.preventDefault(); main.hide(); } });
   main.on('closed', () => { main = null; });
@@ -101,7 +109,7 @@ ipcMain.on('close', e => { const t = typeOf(BrowserWindow.fromWebContents(e.send
 ipcMain.on('win', (e, a) => {
   const w = BrowserWindow.fromWebContents(e.sender); if(!w) return;
   const wt = typeOf(w);
-  if(wt){ if(a === 'close') hide(wt); return; }
+  if(wt) return;
   if(a === 'min') w.minimize();
   else if(a === 'max' && w === main){
     const {screen} = require('electron');
@@ -124,7 +132,8 @@ ipcMain.on('move-end', e => {
   const w = BrowserWindow.fromWebContents(e.sender), t = typeOf(w); if(!t) return;
   const [x, y] = w.getPosition(); Object.assign(cfg.w[t], {x, y}); saveCfg();
 });
-ipcMain.on('lock', (e, on) => { cfg.lock = !!on; saveCfg(); for(const t in wins) wins[t].webContents.send('lock', cfg.lock); });
+ipcMain.on('lock', (e, on) => { cfg.lock = !!on; saveCfg(); for(const t in wins) wins[t].webContents.send('lock', cfg.lock); notify(); });
+ipcMain.on('openmain', () => openMain());
 let addWin = null;
 ipcMain.on('newtask', e => {
   if(addWin){ addWin.show(); addWin.focus(); return; }

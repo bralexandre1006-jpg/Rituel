@@ -25,6 +25,8 @@
       "app.html",
       "app.css",
       "circle.css",
+      "rect.css",
+      "mode.js",
       "app.js",
       "core.js",
       "ui.js",

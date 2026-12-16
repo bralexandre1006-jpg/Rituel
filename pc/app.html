@@ -7,12 +7,16 @@
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="circle.css">
+<link rel="stylesheet" href="rect.css">
+<script src="mode.js"></script>
 </head>
 <body>
-<div class="app orb">
+<div class="app">
   <svg class="ring" viewBox="0 0 640 640" aria-hidden="true"><circle class="bg" cx="320" cy="320" r="315.5"/><circle class="fg" id="ringFg" cx="320" cy="320" r="315.5" transform="rotate(-90 320 320)"/></svg>
   <nav id="lists"></nav>
   <button class="arcb" id="sBtn" title="Rechercher"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+  <button class="arcb" id="wLock" data-a="wlock" title="Verrouiller la position"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path id="lkPath" d="M8 11V8a4 4 0 0 1 7.5-2"/></svg></button>
+  <button class="arcb" id="wOpen" data-a="wopen" title="Ouvrir Rituel"><svg viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-7 7M10 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></button>
   <button class="arcb" data-w="min" id="wMin" title="Réduire"><svg viewBox="0 0 24 24"><path d="M7 12h10"/></svg></button>
   <button class="arcb" data-w="close" id="wClose" title="Fermer"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
 
@@ -21,6 +25,7 @@
       <small id="hDate"></small>
       <h1 id="listTitle">Aujourd'hui</h1>
       <p><span id="listCount"></span><i id="syncFoot"></i></p>
+      <div class="pbar"><i id="pFill"></i></div>
       <label class="search" id="searchBox" hidden><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Rechercher"></label>
     </header>
     <div class="items" id="items"></div>

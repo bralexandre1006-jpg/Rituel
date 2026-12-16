@@ -13,7 +13,10 @@ let view = 'today', sel = null, q = '', newId = null;
 const WIDGET = new URLSearchParams(location.search).get('widget') === '1';
 if(WIDGET){
   document.body.classList.add('wdg');
-  const setLock = on => document.body.classList.toggle('locked', !!on);
+  view = 'day';
+  const setLock = on => { document.body.classList.toggle('locked', !!on); document.documentElement.classList.toggle('lk', !!on);
+    const p = document.getElementById('lkPath'); if(p) p.setAttribute('d', on ? 'M8 11V8a4 4 0 0 1 8 0v3' : 'M8 11V8a4 4 0 0 1 7.5-2');
+    const b = document.getElementById('wLock'); if(b) b.title = on ? 'Déverrouiller (pour déplacer)' : 'Verrouiller la position'; };
   window.rw.state().then(s => setLock(s.lock));
   if(window.rw.onLock) window.rw.onLock((e, on) => setLock(on));
 }
@@ -52,6 +55,8 @@ function sections(){
   const b = buckets();
   const f = arr => q ? arr.filter(x => x.title.toLowerCase().includes(q)) : arr;
   switch(view){
+    case 'day': { const t = today(), dn = b.done.filter(x => isRec(x) ? recDone(x, t) : x.doneAt && key(new Date(x.doneAt)) === t);
+      return [['late', 'EN RETARD', f(b.late)], ['', "AUJOURD'HUI", f(b.todayN)], ['', 'RÉCURRENTES', f(b.today.filter(isRec))], ['dn', 'FAITES', f(dn)]]; }
     case 'today': return [['late', 'EN RETARD', f(b.late)], ['', "AUJOURD'HUI", f(b.today)]];
     case 'none': return [['', 'QUAND JE VEUX', f(b.none)]];
     case 'upcoming': return [['', 'À VENIR', f(b.upcoming)], ['', 'RÉCURRENTES', f(b.recAll)]];
@@ -75,10 +80,9 @@ function card(x){
   return `<div class="card ${ok ? 'ok' : ''} ${x.id === sel ? 'sel' : ''}" data-id="${x.id}"><i class="ck">${CHECK}</i><div class="cx"><div class="ct">${esc(x.title || 'Sans titre')}</div>${m.length ? `<div class="cm">${m.join('')}</div>` : ''}</div></div>`;
 }
 const SET_IC = '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>';
-const arcPos = (a, r) => { const rad = a * Math.PI / 180; return `left:${320 + r * Math.cos(rad)}px;top:${320 + r * Math.sin(rad)}px`; };
 function renderSide(){
   const c = counts(), all = [...LISTS, ['settings', 'Paramètres', SET_IC]];
-  $('#lists').innerHTML = all.map(([k, l, ic], i) => `<button class="nav ${view === k ? 'on' : ''}" data-v="${k}" title="${l}${c[k] ? ' · ' + c[k] : ''}" style="${arcPos(207.5 - i * 11, 278)}">${ic}${c[k] && k !== 'done' && k !== 'settings' ? `<em>${c[k] > 99 ? '99' : c[k]}</em>` : ''}</button>`).join('');
+  $('#lists').innerHTML = WIDGET ? '' : all.map(([k, l, ic]) => `<button class="nav ${view === k ? 'on' : ''}" data-v="${k}" title="${l}">${ic}<span>${l}</span>${c[k] && k !== 'done' && k !== 'settings' ? `<em>${c[k]}</em>` : ''}</button>`).join('');
   const f = $('#syncFoot');
   f.className = !ready() ? 'off' : syncErr ? 'err' : '';
   f.title = !ready() ? 'Non relié au téléphone' : syncErr ? 'Hors ligne' : 'Synchronisé';
@@ -86,14 +90,15 @@ function renderSide(){
   const fg = $('#ringFg'), L = 2 * Math.PI * 315.5;
   fg.style.strokeDasharray = L; fg.style.strokeDashoffset = L * (1 - (tot ? doneT / tot : 0));
   fg.classList.toggle('zero', !doneT);
+  $('#pFill').style.width = (tot ? doneT / tot * 100 : 0) + '%';
   ringTxt = tot ? `${doneT} sur ${tot} faite${doneT > 1 ? 's' : ''}` : '';
 }
 let ringTxt = '';
 function renderList(){
   const L = LISTS.find(l => l[0] === view);
-  $('#listTitle').textContent = L ? L[1] : '';
+  $('#listTitle').textContent = view === 'day' ? "Aujourd'hui" : L ? L[1] : '';
   const secs = sections(), total = secs.reduce((a, s) => a + s[2].length, 0);
-  $('#listCount').textContent = view === 'today' && ringTxt && !q ? ringTxt : `${total} tâche${total > 1 ? 's' : ''}`;
+  $('#listCount').textContent = (view === 'today' || view === 'day') && ringTxt && !q ? ringTxt : `${total} tâche${total > 1 ? 's' : ''}`;
   const dd = new Date().toLocaleDateString('fr-BE', {weekday: 'long', day: 'numeric', month: 'short'});
   $('#hDate').textContent = dd.toUpperCase();
   const h = secs.filter(s => s[2].length).map(([c, l, arr]) => `<div class="grp ${c}">${l}</div>` + arr.map(card).join('')).join('');
@@ -115,12 +120,12 @@ function renderDetail(){
       ${rec ? `<div class="days">${DAY_ORDER.map(dd => `<button class="day ${x.days.includes(dd) ? 'on' : ''}" data-a="day" data-d="${dd}">${DL[dd]}</button>`).join('')}</div>` : ''}
     </div>
     <div class="d-sec"><div class="d-lbl">NOTES</div><textarea class="d-notes" id="dNotes" placeholder="- Une idée par ligne">${esc(x.notes || '')}</textarea></div>
-    <div class="d-act"><button class="abtn" data-a="toggle">${ok ? 'Décocher' : 'Marquer comme faite'}</button><button class="abtn del" data-a="del">Supprimer</button></div>`;
+    <div class="d-act">${x.id === newId ? `<button class="abtn" data-a="create">Créer la tâche</button><button class="abtn soft" data-a="cancelnew">Annuler</button>` : `<button class="abtn" data-a="toggle">${ok ? 'Décocher' : 'Marquer comme faite'}</button><button class="abtn del" data-a="del">Supprimer</button>`}</div>`;
 }
 function renderSettings(){
   const s = $('#settings');
   window.rw.state().then(st => {
-    const W = [['list', 'Rituel rond', 'L’app en cercle posée sur ton bureau']];
+    const W = [['list', 'Rituel rond', 'Tes tâches du jour en cercle sur ton bureau']];
     const mini = t => t === 'count'
       ? `<div class="mini"><div class="mb"><b>Aujourd'hui</b><i class="o" style="background:#FEBC2E"></i><i style="background:#28C840"></i><i style="background:#FF5F57"></i></div><div style="font-size:20px;font-weight:800;margin-top:10px">2/5</div></div>`
       : `<div class="mini4"><i></i><i></i><i></i><u></u></div>`;
@@ -128,7 +133,7 @@ function renderSettings(){
       <div class="s-sec"><h2>WIDGETS DE BUREAU</h2><div class="wgrid">${W.map(([t, n, d]) => `<div class="wcard"><div class="wprev">${mini(t)}</div>
         <div class="wcard-row"><div><b>${n}</b><small>${d}</small></div><button class="wadd ${st.widgets[t] ? 'on' : ''}" data-a="widget" data-t="${t}">${st.widgets[t] ? 'Retirer' : 'Ajouter'}</button></div></div>`).join('')}</div></div>
       <div class="s-sec"><h2>COMPORTEMENT</h2>
-        <div class="s-row"><div><b>Verrouiller la position du widget</b><small>Une fois placé, il ne bouge plus. Désactive pour le déplacer en le faisant glisser</small></div><button class="sw ${st.lock ? 'on' : ''}" data-a="lock"></button></div>
+        <div class="s-row"><div><b>Verrouiller la position du widget</b><small>Aussi avec le cadenas sur le widget. Désactivé, il se déplace en le faisant glisser</small></div><button class="sw ${st.lock ? 'on' : ''}" data-a="lock"></button></div>
         <div class="s-row"><div><b>Widgets toujours au premier plan</b><small>Restent visibles au-dessus des fenêtres</small></div><button class="sw ${st.top ? 'on' : ''}" data-a="top"></button></div>
         <div class="s-row"><div><b>Lancer au démarrage de Windows</b><small>Les widgets s’affichent dès l’ouverture de session</small></div><button class="sw ${st.login ? 'on' : ''}" data-a="login"></button></div>
       </div>
@@ -153,7 +158,7 @@ function renderStatus(){ renderSide(); if(view === 'settings') renderSettings();
 const item = () => D.items.find(i => i.id === sel);
 function newTask(){
   const id = uid();
-  D.items.push({id, type: 'task', title: '', date: view === 'today' ? today() : '', done: false, doneAt: null, createdKey: today(), createdAt: Date.now()});
+  D.items.push({id, type: 'task', title: '', date: view === 'today' || view === 'day' ? today() : '', done: false, doneAt: null, createdKey: today(), createdAt: Date.now()});
   newId = id; sel = id; if(view === 'done' || view === 'settings') view = 'all';
   save(); render(); renderDetail();
   setTimeout(() => $('#dTitle') && $('#dTitle').focus(), 30);
@@ -186,6 +191,10 @@ document.addEventListener('click', e => {
   const x = item();
   switch(a.dataset.a){
     case 'new': newTask(); break;
+    case 'create': if(!x) break; if(!x.title.trim()){ $('#dTitle').focus(); break; } newId = null; sel = null; save(); render(); renderDetail(); break;
+    case 'cancelnew': dropEmptyNew(); if(x){ D.items = D.items.filter(i => i.id !== x.id); } sel = null; newId = null; save(); render(); renderDetail(); break;
+    case 'wlock': window.rw.lock(!document.body.classList.contains('locked')); break;
+    case 'wopen': window.rw.openMain(); break;
     case 'tclear': if(!x) break; x.time = ''; save(); render(); renderDetail(); break;
     case 'unsel': dropEmptyNew(); sel = null; render(); renderDetail(); break;
     case 'rec': if(!x) break; if(isRec(x)) delete x.days; else { x.days = [0,1,2,3,4,5,6]; x.date = ''; x.done = false; } save(); render(); renderDetail(); break;

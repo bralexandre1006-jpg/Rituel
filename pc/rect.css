@@ -1,0 +1,52 @@
+/* ================= APP RECTANGLE ARRONDI ================= */
+.rct,.rct body{width:100%;height:100%;background:transparent;overflow:hidden}
+.rct .app{position:fixed;inset:0;display:block;padding:0;gap:0;border-radius:26px;background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);overflow:hidden;-webkit-app-region:drag}
+.rct .ring,.rct #wLock,.rct #wOpen{display:none}
+.rct #lists{position:absolute;left:0;top:0;bottom:0;width:216px;padding:0 12px 14px;display:flex;flex-direction:column;gap:2px}
+.rct #lists::before{content:"Rituel";display:flex;align-items:center;height:64px;padding:4px 14px 0;font-size:19px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.rct .nav{height:42px;border-radius:21px;padding:0 14px;gap:12px;margin:0;font-size:13.5px;color:var(--ink2)}
+.rct .nav:hover{background:#111113;color:var(--ink)}
+.rct .nav.on{background:#fff;color:#000}
+.rct .nav svg{width:18px;height:18px;color:inherit}
+.rct .nav em{font-style:normal;font-size:12px;color:var(--ink3)}
+.rct .nav.on em{color:rgba(0,0,0,.5)}
+.rct .nav[data-v=settings]{margin-top:auto}
+
+.rct .pane{position:absolute;top:10px;bottom:10px;left:216px;right:10px;border-radius:22px;background:#0B0B0C;z-index:1}
+.rct .mid{display:flex;flex-direction:column;overflow:hidden}
+.rct .app:not(.nosel) .mid{right:390px}
+.rct .hd{padding:28px 150px 6px 30px}
+.rct .hd small{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--ink3)}
+.rct .hd h1{font-size:30px;font-weight:800;letter-spacing:-.035em;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rct .hd p{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);margin-top:2px}
+.rct #syncFoot{width:6px;height:6px;border-radius:50%;background:#fff;opacity:.55}
+.rct #syncFoot.off{opacity:.2}
+.rct #syncFoot.err{background:var(--red);opacity:1}
+.rct .pbar{height:3px;border-radius:2px;background:rgba(255,255,255,.1);margin-top:14px;overflow:hidden}
+.rct .pbar i{display:block;height:100%;width:0;background:#fff;border-radius:2px;transition:width .8s cubic-bezier(.22,1,.36,1)}
+.rct .hd .search{margin:14px 0 0;height:40px}
+.rct .app.srch .hd h1,.rct .app.srch .hd p,.rct .app.srch .pbar{display:none}
+.rct .items{flex:1;padding:6px 18px 96px}
+.rct .grp{margin:18px 12px 8px}
+.rct .card{padding:13px 18px;margin-bottom:7px;border-radius:20px}
+.rct .fab{position:absolute;right:22px;bottom:22px;width:56px;height:56px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;transition:transform .2s,background .15s;z-index:2}
+.rct .fab:hover{background:#E6E6E6}
+.rct .fab:active{transform:scale(.92)}
+.rct .fab svg{width:24px;height:24px;stroke-width:2.6}
+
+.rct .detail{left:auto;width:370px;padding:70px 26px 26px;overflow-y:auto}
+.rct .app.nosel .detail{display:none}
+.rct .detail .d-close{top:20px;left:20px}
+.rct .d-title{font-size:26px}
+.rct .settings{padding:40px 40px 40px;overflow-y:auto}
+.rct .settings h1{font-size:30px;margin-bottom:22px}
+.rct .wprev{height:100px}
+
+.rct .arcb{position:absolute;top:24px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#161618;color:var(--ink2);z-index:5;transition:background .15s,color .15s;-webkit-app-region:no-drag}
+.rct .arcb:hover{background:#242427;color:var(--ink)}
+.rct .arcb svg{width:15px;height:15px;stroke-width:2.2}
+.rct #wClose{right:24px}
+.rct #wClose:hover{background:#E81123;color:#fff}
+.rct #wMin{right:66px}
+.rct #sBtn{right:108px}
+.rct .app.srch #sBtn{background:#fff;color:#000}

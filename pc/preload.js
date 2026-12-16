@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('rw', {
   bounds: () => ipcRenderer.invoke('bounds'),
   setBounds: b => ipcRenderer.send('setb', b),
   onMaxed: cb => ipcRenderer.on('maxed', (e, on) => cb(on)),
+  openMain: () => ipcRenderer.send('openmain'),
   newTask: () => ipcRenderer.send('newtask'),
   notify: (k, title, body) => ipcRenderer.send('notify', k, title, body),
   state: () => ipcRenderer.invoke('state'),
