@@ -5,7 +5,7 @@ const fs = require('fs');
 if(!app.requestSingleInstanceLock()) app.quit();
 
 const TYPES = {
-  list: {label: "Widget Aujourd'hui", w: 320, h: 440}
+  list: {label: "Widget Aujourd'hui", w: 640, h: 640}
 };
 const BAR = 40;
 const wins = {};
@@ -42,17 +42,25 @@ function loadCfg(){
 function saveCfg(){ try{ fs.writeFileSync(cfgFile(), JSON.stringify(cfg)); }catch(e){} }
 const typeOf = w => Object.keys(wins).find(t => wins[t] === w);
 
+function circleShape(w){
+  try{
+    const rects = [], R = 320;
+    for(let y = 0; y < 640; y++){ const dy = Math.max(0, Math.abs(y + .5 - R) - .5), hw = Math.min(R, Math.ceil(Math.sqrt(Math.max(0, R * R - dy * dy)))); if(hw > 0) rects.push({x: R - hw, y, width: hw * 2, height: 1}); }
+    w.setShape(rects);
+  }catch(e){}
+}
 function open(t){
   cfg.w[t].show = true; saveCfg();
   if(wins[t]){ wins[t].show(); return; }
   const c = cfg.w[t];
   const w = new BrowserWindow({
-    x: c.x, y: c.y, width: c.w, height: c.h, minWidth: 220, minHeight: 120,
-    frame: false, transparent: true, resizable: false, maximizable: false, skipTaskbar: true, hasShadow: false,
+    x: c.x, y: c.y, width: 640, height: 640,
+    frame: false, transparent: true, backgroundColor: '#00000000', resizable: false, maximizable: false, minimizable: false, fullscreenable: false, skipTaskbar: true, hasShadow: false,
     alwaysOnTop: cfg.top, show: false, title: 'Rituel', icon: ICON,
     webPreferences: {preload: path.join(__dirname, 'preload.js')}
   });
-  w.loadFile('widget.html', {query: {type: t}});
+  w.loadFile('app.html', {query: {widget: '1'}});
+  circleShape(w);
   w.once('ready-to-show', () => w.showInactive());
   const keep = () => {
     if(w.isDestroyed()) return;
@@ -82,11 +90,7 @@ function openMain(){
     resizable: false, maximizable: false, fullscreenable: false, hasShadow: false,
     show: false, title: 'Rituel', icon: ICON, webPreferences: {preload: path.join(__dirname, 'preload.js')}});
   main.loadFile('app.html');
-  try{
-    const rects = [], R = 320;
-    for(let y = 0; y < 640; y++){ const dy = Math.max(0, Math.abs(y + .5 - R) - .5), hw = Math.min(R, Math.ceil(Math.sqrt(Math.max(0, R * R - dy * dy)))); if(hw > 0) rects.push({x: R - hw, y, width: hw * 2, height: 1}); }
-    main.setShape(rects);
-  }catch(e){}
+  circleShape(main);
   main.once('ready-to-show', () => main.show());
   main.on('close', e => { if(!quitting){ e.preventDefault(); main.hide(); } });
   main.on('closed', () => { main = null; });
@@ -96,6 +100,8 @@ ipcMain.on('min', e => { const w = BrowserWindow.fromWebContents(e.sender); if(w
 ipcMain.on('close', e => { const t = typeOf(BrowserWindow.fromWebContents(e.sender)); if(t) hide(t); });
 ipcMain.on('win', (e, a) => {
   const w = BrowserWindow.fromWebContents(e.sender); if(!w) return;
+  const wt = typeOf(w);
+  if(wt){ if(a === 'close') hide(wt); return; }
   if(a === 'min') w.minimize();
   else if(a === 'max' && w === main){
     const {screen} = require('electron');

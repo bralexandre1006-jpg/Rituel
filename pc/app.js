@@ -10,6 +10,13 @@ const LISTS = [
   ['done', 'Terminées', '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.8"/></svg>']
 ];
 let view = 'today', sel = null, q = '', newId = null;
+const WIDGET = new URLSearchParams(location.search).get('widget') === '1';
+if(WIDGET){
+  document.body.classList.add('wdg');
+  const setLock = on => document.body.classList.toggle('locked', !!on);
+  window.rw.state().then(s => setLock(s.lock));
+  if(window.rw.onLock) window.rw.onLock((e, on) => setLock(on));
+}
 
 const dateLabel = k => {
   const t = today();
@@ -113,15 +120,15 @@ function renderDetail(){
 function renderSettings(){
   const s = $('#settings');
   window.rw.state().then(st => {
-    const W = [['list', 'Aujourd’hui', 'Tes tâches du jour sur le bureau, à cocher et à compléter']];
+    const W = [['list', 'Rituel rond', 'L’app en cercle posée sur ton bureau']];
     const mini = t => t === 'count'
       ? `<div class="mini"><div class="mb"><b>Aujourd'hui</b><i class="o" style="background:#FEBC2E"></i><i style="background:#28C840"></i><i style="background:#FF5F57"></i></div><div style="font-size:20px;font-weight:800;margin-top:10px">2/5</div></div>`
-      : `<div class="mini2"><b>Aujourd'hui</b><i></i><i></i><i></i><u>+</u></div>`;
+      : `<div class="mini4"><i></i><i></i><i></i><u></u></div>`;
     s.innerHTML = `<h1>Paramètres</h1>
       <div class="s-sec"><h2>WIDGETS DE BUREAU</h2><div class="wgrid">${W.map(([t, n, d]) => `<div class="wcard"><div class="wprev">${mini(t)}</div>
         <div class="wcard-row"><div><b>${n}</b><small>${d}</small></div><button class="wadd ${st.widgets[t] ? 'on' : ''}" data-a="widget" data-t="${t}">${st.widgets[t] ? 'Retirer' : 'Ajouter'}</button></div></div>`).join('')}</div></div>
       <div class="s-sec"><h2>COMPORTEMENT</h2>
-        <div class="s-row"><div><b>Verrouiller la position du widget</b><small>Une fois placé, il ne bouge plus. Désactive pour le déplacer en tirant « Aujourd’hui »</small></div><button class="sw ${st.lock ? 'on' : ''}" data-a="lock"></button></div>
+        <div class="s-row"><div><b>Verrouiller la position du widget</b><small>Une fois placé, il ne bouge plus. Désactive pour le déplacer en le faisant glisser</small></div><button class="sw ${st.lock ? 'on' : ''}" data-a="lock"></button></div>
         <div class="s-row"><div><b>Widgets toujours au premier plan</b><small>Restent visibles au-dessus des fenêtres</small></div><button class="sw ${st.top ? 'on' : ''}" data-a="top"></button></div>
         <div class="s-row"><div><b>Lancer au démarrage de Windows</b><small>Les widgets s’affichent dès l’ouverture de session</small></div><button class="sw ${st.login ? 'on' : ''}" data-a="login"></button></div>
       </div>

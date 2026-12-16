@@ -69,6 +69,17 @@ html,body{width:640px;height:640px;background:transparent;overflow:hidden}
 .orb .s-row>div:first-child{flex:1;min-width:200px}
 .orb .code{max-width:none;flex:1 1 100%}
 
+/* mode widget de bureau */
+body.wdg #wMin{display:none}
+body.wdg.locked .app.orb{-webkit-app-region:no-drag}
+
+/* aperçu du widget dans les paramètres */
+.mini4{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:#000;box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.18)}
+.mini4::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#fff 0 38%,transparent 38%);-webkit-mask:radial-gradient(circle,transparent 35.5px,#000 36px)}
+.mini4 i{position:absolute;left:22px;right:18px;height:6px;border-radius:3px;background:#1d1d20}
+.mini4 i:nth-child(1){top:28px}.mini4 i:nth-child(2){top:38px}.mini4 i:nth-child(3){top:48px;right:26px}
+.mini4 u{position:absolute;left:50%;bottom:7px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#fff}
+
 /* anciennes zones inutilisées */
 .rz,.wctl,.side{display:none!important}
 .orb .pane{z-index:1}
