@@ -109,6 +109,7 @@ function renderList(){
   $('#hDate').textContent = dd.toUpperCase();
   const h = secs.filter(s => s[2].length).map(([c, l, arr]) => `<div class="grp ${c}">${l}</div>` + arr.map(card).join('')).join('');
   $('#items').innerHTML = h || `<div class="none">${q ? 'Aucun résultat' : view === 'done' ? 'Rien de terminé pour l’instant' : 'Rien à faire'}</div>`;
+  const it = $('#items'); it.classList.remove('ov'); if(it.scrollHeight > it.clientHeight + 2) it.classList.add('ov');
 }
 function renderDetail(){
   const x = D.items.find(i => i.id === sel);

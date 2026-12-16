@@ -147,3 +147,9 @@
 .cir #sEye{left:50.8px;top:242.8px}.cir #sDem{left:40px;top:320px}.cir #sSync{left:50.8px;top:397.2px}
 .cir #sPin{left:589.2px;top:242.8px}.cir #sBell{left:600px;top:320px}.cir #sSet{left:589.2px;top:397.2px}
 .cir .card{border-radius:26px;padding-left:16px}
+.cir .items{display:flex;flex-direction:column;padding-bottom:0}
+.cir .items>*{flex:none}
+.cir .items>:first-child{margin-top:auto}
+.cir .items>:last-child{margin-bottom:auto}
+.cir .items:not(.ov){-webkit-mask-image:none}
+.cir .items.ov{padding-bottom:34px}
