@@ -71,12 +71,12 @@ const SET_IC = '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"
 const arcPos = (a, r) => { const rad = a * Math.PI / 180; return `left:${320 + r * Math.cos(rad)}px;top:${320 + r * Math.sin(rad)}px`; };
 function renderSide(){
   const c = counts(), all = [...LISTS, ['settings', 'Paramètres', SET_IC]];
-  $('#lists').innerHTML = all.map(([k, l, ic], i) => `<button class="nav ${view === k ? 'on' : ''}" data-v="${k}" title="${l}${c[k] ? ' · ' + c[k] : ''}" style="${arcPos(207.5 - i * 11, 272)}">${ic}${c[k] && k !== 'done' && k !== 'settings' ? `<em>${c[k] > 99 ? '99' : c[k]}</em>` : ''}</button>`).join('');
+  $('#lists').innerHTML = all.map(([k, l, ic], i) => `<button class="nav ${view === k ? 'on' : ''}" data-v="${k}" title="${l}${c[k] ? ' · ' + c[k] : ''}" style="${arcPos(207.5 - i * 11, 278)}">${ic}${c[k] && k !== 'done' && k !== 'settings' ? `<em>${c[k] > 99 ? '99' : c[k]}</em>` : ''}</button>`).join('');
   const f = $('#syncFoot');
   f.className = !ready() ? 'off' : syncErr ? 'err' : '';
   f.title = !ready() ? 'Non relié au téléphone' : syncErr ? 'Hors ligne' : 'Synchronisé';
   const b = buckets(), t = today(), doneT = b.done.filter(x => isRec(x) ? recDone(x, t) : x.doneAt && key(new Date(x.doneAt)) === t).length, left = b.late.length + b.today.length, tot = doneT + left;
-  const fg = $('#ringFg'), L = 2 * Math.PI * 302;
+  const fg = $('#ringFg'), L = 2 * Math.PI * 317;
   fg.style.strokeDasharray = L; fg.style.strokeDashoffset = L * (1 - (tot ? doneT / tot : 0));
   fg.classList.toggle('zero', !doneT);
   ringTxt = tot ? `${doneT} sur ${tot} faite${doneT > 1 ? 's' : ''}` : '';
