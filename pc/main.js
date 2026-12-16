@@ -84,7 +84,7 @@ function openMain(){
   main.loadFile('app.html');
   try{
     const rects = [], R = 320;
-    for(let y = 0; y < 640; y += 2){ const dy = Math.abs(y + 1 - R), hw = Math.floor(Math.sqrt(Math.max(0, R * R - dy * dy))); if(hw > 0) rects.push({x: R - hw, y, width: hw * 2, height: 2}); }
+    for(let y = 0; y < 640; y++){ const dy = Math.max(0, Math.abs(y + .5 - R) - .5), hw = Math.min(R, Math.ceil(Math.sqrt(Math.max(0, R * R - dy * dy)))); if(hw > 0) rects.push({x: R - hw, y, width: hw * 2, height: 1}); }
     main.setShape(rects);
   }catch(e){}
   main.once('ready-to-show', () => main.show());

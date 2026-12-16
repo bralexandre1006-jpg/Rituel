@@ -1,6 +1,6 @@
 /* ================= APP EN CERCLE ================= */
 html,body{width:640px;height:640px;background:transparent;overflow:hidden}
-.app.orb{position:fixed;left:0;top:0;width:640px;height:640px;display:block;padding:0;gap:0;border-radius:50%;background:#000;overflow:hidden;-webkit-app-region:drag}
+.app.orb{position:fixed;left:0;top:0;width:640px;height:640px;display:block;padding:0;gap:0;border-radius:50%;background:#000;overflow:hidden;clip-path:circle(318px at 50% 50%);-webkit-app-region:drag}
 .ring{position:absolute;inset:0;width:640px;height:640px;pointer-events:none}
 .ring circle{fill:none;stroke-width:5;stroke-linecap:round}
 .ring .bg{stroke:rgba(255,255,255,.14)}

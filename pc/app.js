@@ -76,7 +76,7 @@ function renderSide(){
   f.className = !ready() ? 'off' : syncErr ? 'err' : '';
   f.title = !ready() ? 'Non relié au téléphone' : syncErr ? 'Hors ligne' : 'Synchronisé';
   const b = buckets(), t = today(), doneT = b.done.filter(x => isRec(x) ? recDone(x, t) : x.doneAt && key(new Date(x.doneAt)) === t).length, left = b.late.length + b.today.length, tot = doneT + left;
-  const fg = $('#ringFg'), L = 2 * Math.PI * 317;
+  const fg = $('#ringFg'), L = 2 * Math.PI * 315.5;
   fg.style.strokeDasharray = L; fg.style.strokeDashoffset = L * (1 - (tot ? doneT / tot : 0));
   fg.classList.toggle('zero', !doneT);
   ringTxt = tot ? `${doneT} sur ${tot} faite${doneT > 1 ? 's' : ''}` : '';
