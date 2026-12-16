@@ -1,0 +1,79 @@
+/* ================= APP EN CERCLE ================= */
+html,body{width:640px;height:640px;background:transparent;overflow:hidden}
+.app.orb{position:fixed;left:0;top:0;width:640px;height:640px;display:block;padding:0;gap:0;border-radius:50%;background:#000;overflow:hidden;-webkit-app-region:drag}
+.ring{position:absolute;inset:10px;width:620px;height:620px;pointer-events:none}
+.ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+.ring .bg{stroke:rgba(255,255,255,.07)}
+.ring .fg{stroke:#fff;transition:stroke-dashoffset .8s cubic-bezier(.22,1,.36,1),opacity .3s}
+.ring .fg.zero{opacity:0}
+
+/* menu en arc */
+.orb .nav{position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;padding:0;gap:0;border-radius:50%;display:grid;place-items:center;background:#141416;color:var(--ink2);transition:background .15s,color .15s,transform .2s;-webkit-app-region:no-drag}
+.orb .nav:hover{background:#232326;color:var(--ink)}
+.orb .nav:active{transform:scale(.92)}
+.orb .nav.on{background:#fff;color:#000}
+.orb .nav svg{width:19px;height:19px;color:inherit}
+.orb .nav em{position:absolute;top:-4px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#fff;color:#000;font-style:normal;font-size:10px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px #000}
+.orb .nav.on em{background:#000;color:#fff;box-shadow:0 0 0 2px #fff}
+.arcb{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;display:grid;place-items:center;background:#141416;color:var(--ink2);transition:background .15s,color .15s;-webkit-app-region:no-drag}
+.arcb:hover{background:#232326;color:var(--ink)}
+.arcb svg{width:15px;height:15px;stroke-width:2.2}
+#sBtn{left:176px;top:89px}
+#wMin{left:464px;top:89px}
+#wClose{left:512px;top:128px}
+#wClose:hover{background:#E81123;color:#fff}
+.app.srch #sBtn{background:#fff;color:#000}
+
+/* panneaux */
+.orb .pane{position:absolute;background:none;border-radius:0;overflow:visible;padding:0}
+.orb .mid{inset:0;display:block;border:0}
+.app.orb:not(.nosel) .mid{display:none}
+.hd{position:absolute;top:86px;left:150px;right:150px;text-align:center}
+.hd small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.14em;color:var(--ink3)}
+.hd h1{font-size:34px;font-weight:800;letter-spacing:-.035em;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd p{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;color:var(--ink2);margin-top:4px}
+#syncFoot{width:6px;height:6px;border-radius:50%;background:#fff;opacity:.55}
+#syncFoot.off{opacity:.2}
+#syncFoot.err{background:var(--red);opacity:1}
+.hd .search{margin:12px 0 0;height:40px;-webkit-app-region:no-drag}
+.app.srch .hd h1,.app.srch .hd p{display:none}
+.app.srch .hd small{margin-bottom:-2px}
+.orb .items{position:absolute;top:204px;left:132px;right:118px;bottom:112px;padding:0 4px 30px;overflow-y:auto;
+  -webkit-mask-image:linear-gradient(#000 0,#000 78%,transparent);-webkit-app-region:no-drag}
+.orb .grp{margin:12px 8px 8px}
+.orb .grp:first-child{margin-top:2px}
+.orb .card{padding:13px 16px;margin-bottom:7px;border-radius:24px}
+.orb .none{padding:50px 10px}
+.fab{position:absolute;left:320px;bottom:36px;width:62px;height:62px;margin-left:-31px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;transition:transform .2s,background .15s;-webkit-app-region:no-drag}
+.fab:hover{background:#E6E6E6}
+.fab:active{transform:scale(.92)}
+.fab svg{width:26px;height:26px;stroke-width:2.6}
+
+/* détail dans le cercle */
+.orb .detail{top:56px;bottom:44px;left:112px;right:112px;padding:14px 8px 40px;overflow-y:auto;display:block;
+  -webkit-mask-image:linear-gradient(transparent,#000 22px,#000 88%,transparent);-webkit-app-region:no-drag}
+.orb .detail .d-close{position:relative;top:0;left:0;margin:0 auto 12px;width:34px;height:34px;background:#141416}
+.orb .d-title{text-align:center;font-size:28px}
+.orb .d-meta{text-align:center}
+.orb .d-sec{margin-top:20px}
+.orb .d-act{justify-content:center;flex-wrap:wrap}
+.orb .abtn.del{margin-left:0}
+
+/* paramètres dans le cercle */
+.orb .settings{top:56px;bottom:44px;left:138px;right:138px;padding:30px 8px 50px;overflow-y:auto;
+  -webkit-mask-image:linear-gradient(transparent,#000 26px,#000 88%,transparent);-webkit-app-region:no-drag}
+.orb .settings h1{text-align:center;font-size:28px;margin-bottom:18px}
+.orb .s-sec{max-width:none;margin-bottom:22px}
+.orb .wgrid{grid-template-columns:1fr}
+.orb .s-row{flex-wrap:wrap;padding:12px 12px 12px 20px;border-radius:26px}
+.orb .s-row>div:first-child{flex:1;min-width:200px}
+.orb .code{max-width:none;flex:1 1 100%}
+
+/* anciennes zones inutilisées */
+.rz,.wctl,.side{display:none!important}
+.orb .pane{z-index:1}
+.orb .nav,.arcb{z-index:5}
+.orb .s-row{padding:12px 12px 12px 18px}
+.orb .s-row>div:first-child{min-width:0}
+.orb .s-row small{font-size:11px}
+.orb .wprev{height:84px}

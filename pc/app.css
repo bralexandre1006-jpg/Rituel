@@ -29,7 +29,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:ro
 .nav.red svg{color:var(--red)}
 .side-sep{height:1px;background:var(--line);margin:12px 6px}
 .side-foot{margin-top:auto;display:flex;align-items:center;gap:8px;padding:8px 10px;font-size:11.5px;color:var(--ink3)}
-.side-foot i{width:7px;height:7px;border-radius:50%;background:#28C840;flex:none}
+.side-foot i{width:7px;height:7px;border-radius:50%;background:#fff;flex:none}
 .side-foot.off i{background:var(--ink3)}
 .side-foot.err i{background:#FF5F57}
 
@@ -86,11 +86,11 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:ro
 .sw.on{background:var(--acc)}.sw.on::after{transform:translateX(16px)}
 .days{display:flex;gap:6px;margin:4px 0 6px}
 .day{flex:1;height:34px;border-radius:10px;background:var(--card);font-size:12.5px;color:var(--ink2);transition:background .15s}
-.day.on{background:var(--acc);color:#03270F}
+.day.on{background:var(--acc);color:#000}
 .d-notes{width:100%;min-height:160px;resize:vertical;border:0;outline:0;border-radius:12px;background:var(--card);padding:12px 14px;font-size:13.5px;font-weight:700;line-height:1.6}
 .d-notes::placeholder{color:var(--ink3)}
 .d-act{display:flex;gap:8px;margin-top:22px}
-.abtn{height:38px;padding:0 16px;border-radius:19px;background:var(--acc);color:#03270F;font-size:13px}
+.abtn{height:38px;padding:0 16px;border-radius:19px;background:var(--acc);color:#000;font-size:13px}
 .abtn.soft{background:var(--card2);color:var(--ink)}
 .abtn.del{background:none;color:var(--red);margin-left:auto}
 
@@ -130,7 +130,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:ro
 .mini2 b{font-size:10px;text-shadow:0 1px 2px #000}
 .mini2 i{height:14px;border-radius:7px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .mini2 i:nth-of-type(2){width:85%}.mini2 i:nth-of-type(3){width:70%}
-.mini2 u{width:16px;height:16px;border-radius:50%;background:var(--acc);color:#03270F;font-size:12px;text-decoration:none;display:grid;place-items:center}
+.mini2 u{width:16px;height:16px;border-radius:50%;background:var(--acc);color:#000;font-size:12px;text-decoration:none;display:grid;place-items:center}
 .wgrid{grid-template-columns:minmax(220px,340px)}
 
 .app.nosel:not(.set){grid-template-columns:230px 1fr}
@@ -157,7 +157,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:ro
 .dp-g button:hover{background:rgba(255,255,255,.08)}
 .dp-g button.past{color:var(--ink3)}
 .dp-g button.td{color:var(--acc2)}
-.dp-g button.on{background:var(--acc);color:#03270F}
+.dp-g button.on{background:var(--acc);color:#000}
 .dp-x{width:100%;height:30px;margin-top:8px;border-radius:8px;font-size:12px;color:var(--ink2)}
 .tp{width:220px}
 .tpr{position:relative;display:flex;justify-content:center;align-items:center;gap:4px;height:180px;
@@ -169,7 +169,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:ro
 .tpw div{height:36px;display:grid;place-items:center;scroll-snap-align:center;font-size:20px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;cursor:pointer}
 .tp-f{display:flex;gap:6px;margin-top:4px}
 .tp-f .dp-x{margin:0;flex:1}
-.tp-ok{flex:1;height:30px;border-radius:8px;background:var(--acc);color:#03270F;font-size:12px}
+.tp-ok{flex:1;height:30px;border-radius:8px;background:var(--acc);color:#000;font-size:12px}
 
 /* ================= REFONTE : PANNEAUX RONDS SANS REBORD ================= */
 :root{--bg:#060607;--panel:#111113;--card:#1A1A1D;--card2:#242428;--line:transparent}
@@ -182,15 +182,15 @@ html,body{background:var(--bg)}
 .side-lbl{margin:8px 16px 10px}
 .nav{height:44px;border-radius:22px;padding:0 16px;margin-bottom:2px}
 .nav:hover{background:rgba(255,255,255,.06)}
-.nav.on{background:var(--acc);color:#03270F}
-.nav.on svg,.nav.on em{color:#03270F}
+.nav.on{background:var(--acc);color:#000}
+.nav.on svg,.nav.on em{color:#000}
 .side-sep{background:rgba(255,255,255,.06);margin:14px 16px}
 .side-foot{padding:10px 16px}
 .mid,.detail,.settings{background:var(--panel);border:0;border-radius:28px;overflow:hidden}
 .mid-head{height:68px;padding:16px 16px 0 24px}
 .mid-head h1{font-size:23px;letter-spacing:-.02em}
 .app.nosel .mid-head{padding-right:140px}
-.ibtn{width:38px;height:38px;border-radius:50%;background:var(--acc);color:#03270F}
+.ibtn{width:38px;height:38px;border-radius:50%;background:var(--acc);color:#000}
 .ibtn:hover{background:var(--acc2)}
 .search{height:42px;border-radius:21px;margin:12px 14px 10px;padding:0 16px;background:var(--card)}
 .items{padding:2px 12px 18px}
@@ -231,3 +231,31 @@ html,body{background:var(--bg)}
 .dp-h button{border-radius:50%}
 .dp-g button{width:34px;height:34px;margin:0 auto;border-radius:50%}
 .tpbar{border-radius:18px}
+
+/* ================= NOIR ET BLANC AMOLED ================= */
+:root{--acc:#fff;--acc2:#fff;--accs:rgba(255,255,255,.12);--bg:#000;--panel:#0B0B0C;--card:#151517;--card2:#202023}
+.card.ok .ck svg{stroke:#000}
+.ibtn:hover{background:#D9D9D9}
+.nav svg{color:var(--ink2)}
+.nav.on svg{color:#000}
+.cm .rep{color:var(--ink2)}
+.dp-g button.td{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.dp-g button.on{box-shadow:none}
+.dpb svg{stroke:var(--ink2)}
+.cm .tm{display:inline-flex;align-items:center;gap:4px}.cm .tm svg{width:11px;height:11px;stroke-width:2.4}
+
+/* ================= FENÊTRE RONDE ================= */
+html,body{background:transparent}
+.app{border-radius:30px;background:#000;overflow:hidden}
+body.max .app{border-radius:0}
+.rz{position:fixed;z-index:100;-webkit-app-region:no-drag}
+.rz[data-e=l],.rz[data-e=r]{top:24px;bottom:24px;width:7px;cursor:ew-resize}
+.rz[data-e=l]{left:0}.rz[data-e=r]{right:0}
+.rz[data-e=t],.rz[data-e=b]{left:24px;right:24px;height:7px;cursor:ns-resize}
+.rz[data-e=t]{top:0}.rz[data-e=b]{bottom:0}
+.rz[data-e=lt],.rz[data-e=rt],.rz[data-e=lb],.rz[data-e=rb]{width:22px;height:22px}
+.rz[data-e=lt]{left:0;top:0;cursor:nwse-resize}.rz[data-e=rb]{right:0;bottom:0;cursor:nwse-resize}
+.rz[data-e=rt]{right:0;top:0;cursor:nesw-resize}.rz[data-e=lb]{left:0;bottom:0;cursor:nesw-resize}
+body.max .rz{display:none}
+.mid,.detail,.settings{border-radius:24px}
+.sw.on::after{background:#000}

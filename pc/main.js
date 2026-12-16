@@ -74,11 +74,19 @@ function hide(t){
 }
 function notify(){ if(main && !main.isDestroyed()) main.webContents.send('widgets'); if(tray) buildMenu(); }
 function showWidgets(){ for(const t in TYPES) if(cfg.w[t].show){ open(t); wins[t].restore(); } }
+let maxB = null;
 function openMain(){
   if(main){ if(main.isMinimized()) main.restore(); main.show(); main.focus(); return; }
-  main = new BrowserWindow({width: 1100, height: 700, minWidth: 780, minHeight: 480, frame: false, backgroundColor: '#0B0C10',
+  maxB = null;
+  main = new BrowserWindow({width: 640, height: 640, frame: false, transparent: true, backgroundColor: '#00000000',
+    resizable: false, maximizable: false, fullscreenable: false, hasShadow: false,
     show: false, title: 'Rituel', icon: ICON, webPreferences: {preload: path.join(__dirname, 'preload.js')}});
   main.loadFile('app.html');
+  try{
+    const rects = [], R = 320;
+    for(let y = 0; y < 640; y += 2){ const dy = Math.abs(y + 1 - R), hw = Math.floor(Math.sqrt(Math.max(0, R * R - dy * dy))); if(hw > 0) rects.push({x: R - hw, y, width: hw * 2, height: 2}); }
+    main.setShape(rects);
+  }catch(e){}
   main.once('ready-to-show', () => main.show());
   main.on('close', e => { if(!quitting){ e.preventDefault(); main.hide(); } });
   main.on('closed', () => { main = null; });
@@ -89,6 +97,12 @@ ipcMain.on('close', e => { const t = typeOf(BrowserWindow.fromWebContents(e.send
 ipcMain.on('win', (e, a) => {
   const w = BrowserWindow.fromWebContents(e.sender); if(!w) return;
   if(a === 'min') w.minimize();
+  else if(a === 'max' && w === main){
+    const {screen} = require('electron');
+    if(maxB){ w.setBounds(maxB); maxB = null; }
+    else { maxB = w.getBounds(); w.setBounds(screen.getDisplayMatching(maxB).workArea); }
+    w.webContents.send('maxed', !!maxB);
+  }
   else if(a === 'max') w.isMaximized() ? w.unmaximize() : w.maximize();
   else w.close();
 });
@@ -116,6 +130,13 @@ ipcMain.on('newtask', e => {
   addWin.loadFile('add.html');
   addWin.once('ready-to-show', () => { addWin.show(); addWin.focus(); });
   addWin.on('closed', () => { addWin = null; });
+});
+ipcMain.handle('bounds', e => { const w = BrowserWindow.fromWebContents(e.sender); return w ? w.getBounds() : null; });
+ipcMain.on('setb', (e, b) => {
+  const w = BrowserWindow.fromWebContents(e.sender); if(!w) return;
+  if(w === main && maxB){ maxB = null; w.webContents.send('maxed', false); }
+  const [mw, mh] = w.getMinimumSize();
+  w.setBounds({x: Math.round(b.x), y: Math.round(b.y), width: Math.max(mw, Math.round(b.width)), height: Math.max(mh, Math.round(b.height))});
 });
 ipcMain.on('notify', (e, k, title, body) => {
   cfg.fired = cfg.fired || {};

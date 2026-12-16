@@ -62,24 +62,33 @@ function card(x){
   const t = today(), ok = isDoneNow(x), m = [];
   if(isRec(x)) m.push(`<span class="rep">${schedText(x.days)}</span>`);
   else if(x.date) m.push(`<span class="${!ok && x.date < t ? 'red' : ''}">${dateLabel(x.date)}</span>`);
-  if(x.time) m.push(`<span>⏰ ${x.time}</span>`);
+  if(x.time) m.push(`<span class="tm"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>${x.time}</span>`);
   const n = (x.notes || '').split('\n').filter(l => l.replace(/^[-•*\s]+/, '').trim()).length;
   if(n) m.push(`<span>${n} note${n > 1 ? 's' : ''}</span>`);
   return `<div class="card ${ok ? 'ok' : ''} ${x.id === sel ? 'sel' : ''}" data-id="${x.id}"><i class="ck">${CHECK}</i><div class="cx"><div class="ct">${esc(x.title || 'Sans titre')}</div>${m.length ? `<div class="cm">${m.join('')}</div>` : ''}</div></div>`;
 }
+const SET_IC = '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>';
+const arcPos = (a, r) => { const rad = a * Math.PI / 180; return `left:${320 + r * Math.cos(rad)}px;top:${320 + r * Math.sin(rad)}px`; };
 function renderSide(){
-  const c = counts();
-  $('#lists').innerHTML = LISTS.map(([k, l, ic]) => `<button class="nav ${view === k ? 'on' : ''}" data-v="${k}">${ic}<span>${l}</span><em>${c[k] || ''}</em></button>`).join('');
-  document.querySelector('.nav[data-v="settings"]').classList.toggle('on', view === 'settings');
+  const c = counts(), all = [...LISTS, ['settings', 'Paramètres', SET_IC]];
+  $('#lists').innerHTML = all.map(([k, l, ic], i) => `<button class="nav ${view === k ? 'on' : ''}" data-v="${k}" title="${l}${c[k] ? ' · ' + c[k] : ''}" style="${arcPos(207.5 - i * 11, 272)}">${ic}${c[k] && k !== 'done' && k !== 'settings' ? `<em>${c[k] > 99 ? '99' : c[k]}</em>` : ''}</button>`).join('');
   const f = $('#syncFoot');
-  f.className = 'side-foot' + (!ready() ? ' off' : syncErr ? ' err' : '');
-  f.innerHTML = `<i></i>${!ready() ? 'Non relié au téléphone' : syncErr ? 'Hors ligne' : 'Synchronisé'}`;
+  f.className = !ready() ? 'off' : syncErr ? 'err' : '';
+  f.title = !ready() ? 'Non relié au téléphone' : syncErr ? 'Hors ligne' : 'Synchronisé';
+  const b = buckets(), t = today(), doneT = b.done.filter(x => isRec(x) ? recDone(x, t) : x.doneAt && key(new Date(x.doneAt)) === t).length, left = b.late.length + b.today.length, tot = doneT + left;
+  const fg = $('#ringFg'), L = 2 * Math.PI * 302;
+  fg.style.strokeDasharray = L; fg.style.strokeDashoffset = L * (1 - (tot ? doneT / tot : 0));
+  fg.classList.toggle('zero', !doneT);
+  ringTxt = tot ? `${doneT} sur ${tot} faite${doneT > 1 ? 's' : ''}` : '';
 }
+let ringTxt = '';
 function renderList(){
   const L = LISTS.find(l => l[0] === view);
   $('#listTitle').textContent = L ? L[1] : '';
   const secs = sections(), total = secs.reduce((a, s) => a + s[2].length, 0);
-  $('#listCount').textContent = `${total} tâche${total > 1 ? 's' : ''}`;
+  $('#listCount').textContent = view === 'today' && ringTxt && !q ? ringTxt : `${total} tâche${total > 1 ? 's' : ''}`;
+  const dd = new Date().toLocaleDateString('fr-BE', {weekday: 'long', day: 'numeric', month: 'short'});
+  $('#hDate').textContent = dd.toUpperCase();
   const h = secs.filter(s => s[2].length).map(([c, l, arr]) => `<div class="grp ${c}">${l}</div>` + arr.map(card).join('')).join('');
   $('#items').innerHTML = h || `<div class="none">${q ? 'Aucun résultat' : view === 'done' ? 'Rien de terminé pour l’instant' : 'Rien à faire'}</div>`;
 }
@@ -87,9 +96,10 @@ function renderDetail(){
   const x = D.items.find(i => i.id === sel);
   const d = $('#detail');
   document.querySelector('.app').classList.toggle('nosel', !x);
+  if($('#sBtn')) $('#sBtn').hidden = !!x || view === 'settings';
   if(!x){ d.innerHTML = ''; return; }
   const rec = isRec(x), ok = isDoneNow(x);
-  d.innerHTML = `<button class="d-close" data-a="unsel" title="Fermer (Échap)"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button><input class="d-title" id="dTitle" placeholder="Nouvelle tâche" maxlength="140" value="${esc(x.title)}">
+  d.innerHTML = `<button class="d-close" data-a="unsel" title="Retour (Échap)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><input class="d-title" id="dTitle" placeholder="Nouvelle tâche" maxlength="140" value="${esc(x.title)}">
     <div class="d-meta">${rec ? schedText(x.days) : x.date ? dateLabel(x.date) : 'Quand je veux'}${ok ? ' · faite' : ''}</div>
     <div class="d-sec"><div class="d-lbl">QUAND</div>
       ${rec ? '' : `<div class="d-row"><span>Date</span>${DP.btn('dDate', x.date)}</div>`}
@@ -127,6 +137,7 @@ function render(){
   const set = view === 'settings';
   document.querySelector('.app').classList.toggle('set', set);
   $('#mid').hidden = set; $('#detail').hidden = set; $('#settings').hidden = !set;
+  $('#sBtn').hidden = set || !!item();
   if(set){ renderSettings(); return; }
   renderList();
   if(!document.activeElement || !$('#detail').contains(document.activeElement)) renderDetail();
@@ -151,6 +162,7 @@ document.addEventListener('click', e => {
   const w = e.target.closest('[data-w]'); if(w){ window.rw.win(w.dataset.w); return; }
   const nav = e.target.closest('.nav'); if(nav){ dropEmptyNew(); view = nav.dataset.v; render(); return; }
   if(e.target.closest('#newBtn')){ newTask(); return; }
+  if(e.target.closest('#sBtn')){ const b = $('#searchBox'), on = b.hidden; b.hidden = !on; document.querySelector('.app').classList.toggle('srch', on); if(on) $('#q').focus(); else { $('#q').value = ''; q = ''; renderList(); } return; }
   const tb = e.target.closest('#dTime'); if(tb){ const x = item(); if(x) DP.openTime(tb, x.time, v => { x.time = v; save(); render(); renderDetail(); }); return; }
   const db = e.target.closest('#dDate'); if(db){ const x = item(); if(x) DP.open(db, x.date, k => { x.date = k; save(); render(); renderDetail(); }); return; }
   const ck = e.target.closest('.ck');
@@ -182,6 +194,7 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('input', e => {
+  if(e.target.id === 'q'){ q = e.target.value.trim().toLowerCase(); renderList(); return; }
   const x = item(); if(!x) return;
   if(e.target.id === 'dTitle'){ x.title = e.target.value; save(); renderList(); }
   if(e.target.id === 'dNotes'){ x.notes = e.target.value; save(); renderList(); }
@@ -192,6 +205,7 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('keydown', e => {
   if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n'){ e.preventDefault(); newTask(); }
+  if(e.key === 'Escape' && !sel && !$('#searchBox').hidden){ $('#sBtn').click(); return; }
   if(e.key === 'Escape' && sel && view !== 'settings'){ dropEmptyNew(); sel = null; if(document.activeElement) document.activeElement.blur(); render(); renderDetail(); }
   if(e.key === 'Enter' && e.target.id === 'dTitle'){ e.preventDefault(); e.target.blur(); newId = null; }
   if(e.key === 'Enter' && e.target.id === 'code') document.querySelector('[data-a="pair"]').click();
@@ -200,3 +214,4 @@ document.addEventListener('focusout', e => { if(e.target.id === 'dTitle') setTim
 if(window.rw.onWidgets) window.rw.onWidgets(() => { if(view === 'settings') renderSettings(); });
 render();
 syncNow();
+
