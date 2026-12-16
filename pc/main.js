@@ -30,7 +30,7 @@ function loadCfg(){
   cfg.w = cfg.w || {};
   let x = 60;
   for(const t in TYPES){
-    cfg.w[t] = Object.assign({show: false, x, y: 60, w: TYPES[t].w, h: TYPES[t].h, collapsed: false}, cfg.w[t]);
+    cfg.w[t] = Object.assign({show: false, x, y: 60, collapsed: false}, cfg.w[t], {w: TYPES[t].w, h: TYPES[t].h});
     x += TYPES[t].w + 30;
   }
   if(first){
@@ -48,7 +48,7 @@ function open(t){
   const c = cfg.w[t];
   const w = new BrowserWindow({
     x: c.x, y: c.y, width: c.w, height: c.h, minWidth: 220, minHeight: 120,
-    frame: false, transparent: true, resizable: true, skipTaskbar: true, hasShadow: false,
+    frame: false, transparent: true, resizable: false, maximizable: false, skipTaskbar: true, hasShadow: false,
     alwaysOnTop: cfg.top, show: false, title: 'Rituel', icon: ICON,
     webPreferences: {preload: path.join(__dirname, 'preload.js')}
   });
