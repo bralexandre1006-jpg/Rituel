@@ -930,6 +930,10 @@ html.bold{--fs:.97}
         <button class="switch" data-act="sw" data-k="remindItems" aria-label="Rappels"></button>
       </div>
       <div class="line-row">
+        <div><div class="lr-t">Rappel discret d'ouverture</div><div class="lr-s">Chaque heure de 7h à 23h, sans son, tant que tu n'as pas ouvert l'app du jour</div></div>
+        <button class="switch" data-act="sw" data-k="nudge" aria-label="Rappel d'ouverture"></button>
+      </div>
+      <div class="line-row">
         <div><div class="lr-t">Heure par défaut</div><div class="lr-s">Proposée pour chaque nouveau rappel</div></div>
         <input type="time" id="sDefTime" class="native-input">
       </div>
@@ -1243,7 +1247,7 @@ function schedText(days){
 /* ================= STORE ================= */
 const STORE = 'rituel.v1';
 const DEFAULTS = {theme:'auto', bold:false, tasksFirst:true, remindItems:true, defTime:'09:00', morning:false, morningTime:'08:00', evening:false, eveningTime:'21:00', weekly:true, weeklyTime:'19:00',
-  askedNotif:false, sound:true, haptics:true, lastWin:''};
+  nudge:true, openedDay:'', askedNotif:false, sound:true, haptics:true, lastWin:''};
 let S = load();
 function load(){
   let s = null;
@@ -2106,7 +2110,7 @@ async function toggleSetting(k){
   S.settings[k] = !S.settings[k]; save(); renderSettings();
   Sound.play('toggle'); haptic();
   if(k === 'bold'){ applyBold(); requestAnimationFrame(() => { renderAll(); moveInd(); }); return; }
-  if(['remindItems','morning','evening','weekly'].includes(k) && S.settings[k]){
+  if(['remindItems','morning','evening','weekly','nudge'].includes(k) && S.settings[k]){
     const st = await notifState();
     if(st !== 'granted' && st !== 'unavailable'){ await askNotif(); renderSettings(); }
   }
@@ -2627,7 +2631,17 @@ let chanReady = false;
 async function ensureChannel(){
   if(!LN || chanReady) return;
   try{ await LN.createChannel({id:'rituel', name:'Rappels', description:'Rappels de tes routines et tâches', importance:4, visibility:1, vibration:true}); }catch(e){}
+  try{ await LN.createChannel({id:'rituel_calme', name:'Rappel d’ouverture', description:'Rappel discret tant que l’app n’a pas été ouverte dans la journée', importance:2, visibility:1, vibration:false}); }catch(e){}
   chanReady = true;
+}
+const NUDGE_TITLE = 'Rituel';
+async function markOpen(){
+  const t = today();
+  if(S.settings.openedDay === t) return;
+  S.settings.openedDay = t; save(); queueSync();
+  if(LN && LN.getDeliveredNotifications){
+    try{ const d = ((await LN.getDeliveredNotifications()).notifications || []).filter(n => n.title === NUDGE_TITLE && (n.body || '').startsWith('Ouvre')); if(d.length) await LN.removeDeliveredNotifications({notifications: d}); }catch(e){}
+  }
 }
 async function notifState(){
   if(LN){ try{ return (await LN.checkPermissions()).display; }catch(e){ return 'unavailable'; } }
@@ -2704,6 +2718,16 @@ async function syncReminders(){
         const at = atFor(k, s.eveningTime);
         if(left && at.getTime() > now){
           list.push({id:nid++, title:'Bilan du soir', body: i === 0 ? `Il te reste ${plural(left,'chose')} à faire.` : 'Pense à valider ce que tu as fait aujourd’hui.', channelId:'rituel', schedule:{at, allowWhileIdle:true}});
+        }
+      }
+    }
+    if(s.nudge){
+      for(let i = 0; i < 7; i++){
+        const k = key(addDays(new Date(), i));
+        if(i === 0 && s.openedDay === t) continue;
+        for(let h = 7; h <= 23; h++){
+          const at = fromKey(k); at.setHours(h, 0, 0, 0);
+          if(at.getTime() > now) list.push({id:nid++, title:NUDGE_TITLE, body:'Ouvre l’app pour voir ta journée.', channelId:'rituel_calme', extra:{nudge:1}, schedule:{at, allowWhileIdle:true}});
         }
       }
     }
@@ -3105,7 +3129,7 @@ setInterval(() => { if(today() !== lastDay){ lastDay = today(); if(S.run && S.ru
 document.addEventListener('visibilitychange', () => {
   if(!document.hidden) syncNow();
   if(document.hidden){ pushWidget(); return; }
-  if(!document.hidden){ lastDay = today(); renderAll(); if(cur === 'settings') renderSettings(); if(runOn()) tickRun(); queueSync(); }
+  if(!document.hidden){ markOpen(); lastDay = today(); renderAll(); if(cur === 'settings') renderSettings(); if(runOn()) tickRun(); queueSync(); }
 });
 
 /* ================= BOOT ================= */
@@ -3126,6 +3150,7 @@ if(BG){
   return;
 }
 applyTheme();
+markOpen();
 renderAll();
 moveInd();
 setTimeout(() => {
