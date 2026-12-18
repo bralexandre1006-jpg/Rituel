@@ -194,10 +194,10 @@ document.addEventListener('click', e => {
   const ck = e.target.closest('.ck');
   if(ck){
     const c = ck.closest('.card'), id = c.dataset.id, x = D.items.find(i => i.id === id), was = isDoneNow(x);
-    c.classList.toggle('ok', !was);
+    c.classList.toggle('ok', !was); if(!was) c.classList.add('just');
     const stays = isRec(x) && (view === 'all' || view === 'upcoming');
-    setTimeout(() => { if(!stays) c.classList.add('gone'); }, 260);
-    setTimeout(() => { toggleTask(id); save(); render(); renderDetail(); }, 480);
+    setTimeout(() => { if(!stays) c.classList.add('gone'); }, was ? 260 : 520);
+    setTimeout(() => { toggleTask(id); save(); render(); renderDetail(); }, was ? 480 : 820);
     return;
   }
   const cd = e.target.closest('.card'); if(cd){ if(cd.dataset.id !== newId) dropEmptyNew(); sel = sel === cd.dataset.id ? null : cd.dataset.id; render(); renderDetail(); return; }

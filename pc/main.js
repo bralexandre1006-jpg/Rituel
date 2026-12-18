@@ -69,6 +69,8 @@ function open(t){
   });
   w.loadFile('app.html', {query: {widget: '1'}});
   circleShape(w);
+  w.setMovable(!cfg.lock);
+  w.on('will-move', e => { if(cfg.lock) e.preventDefault(); });
   w.once('ready-to-show', () => w.showInactive());
   const keep = () => {
     if(w.isDestroyed()) return;
@@ -132,7 +134,7 @@ ipcMain.on('move-end', e => {
   const w = BrowserWindow.fromWebContents(e.sender), t = typeOf(w); if(!t) return;
   const [x, y] = w.getPosition(); Object.assign(cfg.w[t], {x, y}); saveCfg();
 });
-ipcMain.on('lock', (e, on) => { cfg.lock = !!on; saveCfg(); for(const t in wins) wins[t].webContents.send('lock', cfg.lock); notify(); });
+ipcMain.on('lock', (e, on) => { cfg.lock = !!on; saveCfg(); for(const t in wins){ wins[t].setMovable(!cfg.lock); wins[t].webContents.send('lock', cfg.lock); } notify(); });
 ipcMain.on('openmain', (e, v) => {
   openMain();
   if(v && main){ const go = () => main.webContents.send('goto', v); main.webContents.isLoading() ? main.webContents.once('did-finish-load', go) : go(); }

@@ -71,7 +71,7 @@
 
 /* mode widget de bureau */
 .cir body.wdg #wMin{display:none}
-.cir body.wdg.locked .cir .app{-webkit-app-region:no-drag}
+.cir body.locked .app,.cir body.locked .app *{-webkit-app-region:no-drag!important}
 
 /* aperçu du widget dans les paramètres */
 .mini4{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:#000;box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.18)}
