@@ -59,7 +59,7 @@ function sections(){
   const f = arr => q ? arr.filter(x => x.title.toLowerCase().includes(q)) : arr;
   switch(view){
     case 'day': { const t = today(), dn = b.done.filter(x => isRec(x) ? recDone(x, t) : x.doneAt && key(new Date(x.doneAt)) === t);
-      return [['late', 'EN RETARD', f(b.late)], ['', "AUJOURD'HUI", f(b.todayN)], ['', 'RÉCURRENTES', f(b.today.filter(isRec))], ['dn', 'FAITES', hideDone ? [] : f(dn)]]; }
+      return [['late', 'EN RETARD', f(b.late)], ['', "AUJOURD'HUI", f(b.todayN)], ['', 'RÉCURRENTES', f(b.today.filter(isRec))], ['', 'QUAND JE VEUX', f(b.none)], ['dn', 'FAITES', hideDone ? [] : f(dn)]]; }
     case 'tomorrow': { const tk = key(addDays(new Date(), 1)), all = tasks();
       return [['', 'DEMAIN', all.filter(x => !isRec(x) && !x.done && x.date === tk).sort(bySort)], ['', 'RÉCURRENTES', all.filter(x => isRec(x) && recDue(x, tk)).sort(bySort)]]; }
     case 'today': return [['late', 'EN RETARD', f(b.late)], ['', "AUJOURD'HUI", f(b.today)]];
