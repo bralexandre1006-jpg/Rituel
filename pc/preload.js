@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('rw', {
   onMaxed: cb => ipcRenderer.on('maxed', (e, on) => cb(on)),
   openMain: v => ipcRenderer.send('openmain', v),
   onGoto: cb => ipcRenderer.on('goto', cb),
+  focusMe: () => ipcRenderer.send('focusme'),
   mute: on => ipcRenderer.send('mute', on),
   newTask: () => ipcRenderer.send('newtask'),
   notify: (k, title, body) => ipcRenderer.send('notify', k, title, body),

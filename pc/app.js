@@ -271,3 +271,7 @@ if(WIDGET){
   strip();
 }
 setInterval(renderSide, 60000);
+if(WIDGET){
+  let fT = 0;
+  document.addEventListener('mousemove', () => { if(document.hasFocus() || Date.now() - fT < 400) return; fT = Date.now(); if(window.rw.focusMe) window.rw.focusMe(); });
+}

@@ -139,6 +139,7 @@ ipcMain.on('openmain', (e, v) => {
   openMain();
   if(v && main){ const go = () => main.webContents.send('goto', v); main.webContents.isLoading() ? main.webContents.once('did-finish-load', go) : go(); }
 });
+ipcMain.on('focusme', e => { const w = BrowserWindow.fromWebContents(e.sender); if(w && !w.isDestroyed() && !w.isFocused()) w.focus(); });
 ipcMain.on('mute', (e, on) => { cfg.mute = !!on; saveCfg(); });
 let addWin = null;
 ipcMain.on('newtask', e => {
