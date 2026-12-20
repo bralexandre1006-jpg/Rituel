@@ -93,13 +93,15 @@ function renderSide(){
   f.title = !ready() ? 'Non relié au téléphone' : syncErr ? 'Hors ligne' : 'Synchronisé';
   const b = buckets(), t = today(), doneT = b.done.filter(x => isRec(x) ? recDone(x, t) : x.doneAt && key(new Date(x.doneAt)) === t).length, left = b.late.length + b.today.length, tot = doneT + left;
   const fg = $('#ringFg'), L = 2 * Math.PI * 315.5;
-  fg.style.strokeDasharray = L; fg.style.strokeDashoffset = L * (1 - (tot ? doneT / tot : 0));
-  fg.classList.toggle('zero', !doneT);
+  const nw = new Date(), day = (nw.getHours() * 60 + nw.getMinutes()) / 1440;
+  fg.style.strokeDasharray = L; fg.style.strokeDashoffset = L * (1 - day);
+  fg.classList.toggle('zero', day <= 0);
   $('#pFill').style.width = (tot ? doneT / tot * 100 : 0) + '%';
   ringTxt = tot ? `${doneT} sur ${tot} faite${doneT > 1 ? 's' : ''}` : '';
 }
 let ringTxt = '';
 function renderList(){
+  if(Date.now() < holdUntil) return;
   const L = LISTS.find(l => l[0] === view);
   document.querySelector('.app').classList.toggle('tmw', view === 'tomorrow');
   $('#listTitle').textContent = view === 'day' ? "Aujourd'hui" : view === 'tomorrow' ? 'Demain' : L ? L[1] : '';
@@ -191,15 +193,7 @@ document.addEventListener('click', e => {
   if(e.target.closest('#sBtn')){ const b = $('#searchBox'), on = b.hidden; b.hidden = !on; document.querySelector('.app').classList.toggle('srch', on); if(on) $('#q').focus(); else { $('#q').value = ''; q = ''; renderList(); } return; }
   const tb = e.target.closest('#dTime'); if(tb){ const x = item(); if(x) DP.openTime(tb, x.time, v => { x.time = v; save(); render(); renderDetail(); }); return; }
   const db = e.target.closest('#dDate'); if(db){ const x = item(); if(x) DP.open(db, x.date, k => { x.date = k; save(); render(); renderDetail(); }); return; }
-  const ck = e.target.closest('.ck');
-  if(ck){
-    const c = ck.closest('.card'), id = c.dataset.id, x = D.items.find(i => i.id === id), was = isDoneNow(x);
-    c.classList.toggle('ok', !was); if(!was) c.classList.add('just');
-    const stays = isRec(x) && (view === 'all' || view === 'upcoming');
-    setTimeout(() => { if(!stays) c.classList.add('gone'); }, was ? 260 : 520);
-    setTimeout(() => { toggleTask(id); save(); render(); renderDetail(); }, was ? 480 : 820);
-    return;
-  }
+  if(e.target.closest('.ck')) return;
   const cd = e.target.closest('.card'); if(cd){ if(cd.dataset.id !== newId) dropEmptyNew(); sel = sel === cd.dataset.id ? null : cd.dataset.id; render(); renderDetail(); return; }
   const a = e.target.closest('[data-a]'); if(!a) return;
   const x = item();
@@ -229,6 +223,25 @@ document.addEventListener('click', e => {
     case 'syncnow': syncNow().then(renderSettings); break;
   }
 });
+let holdUntil = 0, holdT = null;
+function checkCard(ck){
+  const c = ck.closest('.card'); if(!c || c.classList.contains('busy')) return;
+  const id = c.dataset.id, x = D.items.find(i => i.id === id); if(!x) return;
+  const was = isDoneNow(x);
+  toggleTask(id); save();
+  c.classList.add('busy'); c.classList.toggle('ok', !was); c.classList.toggle('just', !was);
+  const stays = isRec(x) && (view === 'all' || view === 'upcoming');
+  const wait = was ? 120 : 520;
+  holdUntil = Date.now() + wait + 360;
+  if(!stays) setTimeout(() => { c.style.height = c.offsetHeight + 'px'; void c.offsetHeight; c.classList.add('gone'); }, wait);
+  clearTimeout(holdT); holdT = setTimeout(() => { holdUntil = 0; render(); renderDetail(); }, wait + 360);
+  renderSide();
+}
+document.addEventListener('pointerdown', e => {
+  if(e.button) return;
+  const ck = e.target.closest('.ck'); if(!ck) return;
+  e.preventDefault(); checkCard(ck);
+});
 document.addEventListener('input', e => {
   if(e.target.id === 'q'){ q = e.target.value.trim().toLowerCase(); renderList(); return; }
   const x = item(); if(!x) return;
@@ -257,3 +270,4 @@ if(WIDGET){
   new MutationObserver(strip).observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['title']});
   strip();
 }
+setInterval(renderSide, 60000);

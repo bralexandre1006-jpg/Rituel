@@ -262,10 +262,14 @@ body.max .rz{display:none}
 
 /* validation animée */
 .card{position:relative;overflow:hidden}
-.card.just .ck{animation:ckpop .42s cubic-bezier(.34,1.56,.64,1)}
-.card.just::before{content:"";position:absolute;left:27px;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:rgba(255,255,255,.16);pointer-events:none;animation:ckwave .6s cubic-bezier(.22,1,.36,1) forwards}
-.card.just .ct{display:inline-block;max-width:100%;vertical-align:top;background:linear-gradient(currentColor,currentColor) 0 55%/0 1.5px no-repeat;text-decoration:none!important;animation:ckline .35s .12s ease-out forwards}
-.card.gone{opacity:0;transform:translateX(18px) scale(.97);transition:opacity .3s,transform .3s cubic-bezier(.22,1,.36,1)}
-@keyframes ckpop{0%{transform:scale(.55)}55%{transform:scale(1.28)}100%{transform:scale(1)}}
-@keyframes ckwave{to{transform:scale(26);opacity:0}}
-@keyframes ckline{to{background-size:100% 1.5px}}
+.card.ok .ck{transition:background .22s,box-shadow .22s}
+.card.just .ck{animation:ckpop .45s cubic-bezier(.34,1.56,.64,1)}
+.card.just .ck svg{opacity:1}
+.card.just .ck svg path{stroke-dasharray:20;stroke-dashoffset:20;animation:ckdraw .32s .1s cubic-bezier(.65,0,.35,1) forwards}
+.card .ct,.card .cm{transition:color .3s,opacity .3s}
+.card.just .ct{color:var(--ink3);text-decoration:line-through;text-decoration-color:transparent;animation:ckstrike .3s .2s forwards}
+.card.gone{height:0!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;margin-bottom:0!important;opacity:0;transform:scale(.96);
+  transition:height .34s cubic-bezier(.22,1,.36,1),padding .34s cubic-bezier(.22,1,.36,1),margin .34s cubic-bezier(.22,1,.36,1),opacity .22s,transform .34s cubic-bezier(.22,1,.36,1)}
+@keyframes ckpop{0%{transform:scale(.8)}50%{transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes ckdraw{to{stroke-dashoffset:0}}
+@keyframes ckstrike{to{text-decoration-color:var(--ink3)}}
